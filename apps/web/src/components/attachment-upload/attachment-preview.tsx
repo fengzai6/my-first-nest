@@ -23,8 +23,28 @@ export const AttachmentPreview = ({
   attachment,
   getSignedUrl,
 }: IAttachmentPreviewProps) => {
-  const [previewUrl, setPreviewUrl] = useState(attachment.url);
-  const [loading, setLoading] = useState(false);
+  if (!isImage(attachment.mimeType)) return <FileOutlined />;
+
+  return (
+    <ImagePreview
+      key={JSON.stringify([
+        attachment.id,
+        attachment.mimeType,
+        attachment.url,
+        attachment.visibility,
+        attachment.bizType,
+        attachment.bizId,
+      ])}
+      attachment={attachment}
+      getSignedUrl={getSignedUrl}
+    />
+  );
+};
+
+const ImagePreview = ({ attachment, getSignedUrl }: IAttachmentPreviewProps) => {
+  const isPublic = attachment.visibility === ATTACHMENT_VISIBILITY.PUBLIC;
+  const [signedUrl, setSignedUrl] = useState<string>();
+  const previewUrl = isPublic ? attachment.url : signedUrl;
 
   const requestSignedUrl = useEffectEvent((attachment: IAttachment) => {
     const request = getSignedUrl ?? defaultGetSignedUrl;
@@ -33,47 +53,24 @@ export const AttachmentPreview = ({
   });
 
   useEffect(() => {
-    if (
-      !isImage(attachment.mimeType) ||
-      attachment.visibility === ATTACHMENT_VISIBILITY.PUBLIC
-    ) {
-      setPreviewUrl(attachment.url);
-      setLoading(false);
-      return;
-    }
+    if (isPublic) return;
 
     let cancelled = false;
-    setLoading(true);
 
     requestSignedUrl(attachment)
       .then(({ url }) => {
-        if (!cancelled) setPreviewUrl(url);
+        if (!cancelled) setSignedUrl(url);
       })
       .catch(() => {
-        if (!cancelled) setPreviewUrl("");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setSignedUrl("");
       });
 
     return () => {
       cancelled = true;
     };
-  }, [
-    attachment.id,
-    attachment.mimeType,
-    attachment.url,
-    attachment.visibility,
-    attachment.bizType,
-    attachment.bizId,
-    getSignedUrl,
-  ]);
+  }, [isPublic, getSignedUrl]);
 
-  if (!isImage(attachment.mimeType)) {
-    return <FileOutlined />;
-  }
-
-  if (loading) {
+  if (!isPublic && signedUrl === undefined) {
     return <Spin size="small" />;
   }
 

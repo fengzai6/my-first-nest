@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Form, Input, Space } from "antd";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
@@ -37,7 +37,6 @@ export const PasswordResetForm: React.FC<IPasswordResetFormProps> = ({
     control,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm<PasswordResetFormData>({
     resolver: zodResolver(passwordResetSchema),
     defaultValues: {
@@ -46,7 +45,7 @@ export const PasswordResetForm: React.FC<IPasswordResetFormProps> = ({
     },
   });
 
-  const newPassword = watch("newPassword");
+  const newPassword = useWatch({ control, name: "newPassword" });
 
   const onFormSubmit = (data: PasswordResetFormData) => {
     onSubmit({

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "automerge": false,
+  "minimumReleaseAge": "1 day",
+  "packageRules": [
+    {
+      "matchPackageNames": ["node", "@types/node"],
+      "allowedVersions": "24.x"
+    },
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "6.0.x"
+    },
+    {
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "17.x"
+    },
+    {
+      "matchPackageNames": ["@nestjs/**"],
+      "groupName": "NestJS"
+    },
+    {
+      "matchPackageNames": ["typeorm", "@nestjs/typeorm", "pg"],
+      "groupName": "TypeORM and PostgreSQL driver"
+    },
+    {
+      "matchPackageNames": ["bullmq", "@nestjs/bullmq", "@bull-board/**", "ioredis"],
+      "groupName": "BullMQ and Bull Board"
+    },
+    {
+      "matchPackageNames": ["keyv", "@keyv/redis", "@redis/client", "cache-manager", "@nestjs/cache-manager"],
+      "groupName": "Redis cache"
+    },
+    {
+      "matchPackageNames": ["vite", "vitepress", "@vitejs/**", "rolldown", "@rolldown/plugin-babel", "babel-plugin-react-compiler", "@tailwindcss/vite", "tailwindcss"],
+      "groupName": "Vite and build plugins"
+    }
+  ]
+}

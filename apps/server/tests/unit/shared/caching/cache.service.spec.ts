@@ -29,7 +29,7 @@ const createCache = (stores: unknown[] = []): MockCache => ({
 
 const createMockRedisClient = ({
   namespace = '',
-  keyPrefixSeparator = ':',
+  namespaceSeparator = ':',
   useUnlink = false,
 } = {}) => {
   const evalFn = vi.fn(() => Promise.resolve(1));
@@ -45,7 +45,7 @@ const createMockRedisClient = ({
     client: { del, eval: evalFn, scanIterator, unlink },
     del,
     evalFn,
-    keyPrefixSeparator,
+    namespaceSeparator,
     namespace,
     scanIterator,
     unlink,
@@ -166,7 +166,7 @@ describe('CacheService', () => {
     vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
 
     const redisClient = createMockRedisClient({
-      keyPrefixSeparator: ':',
+      namespaceSeparator: ':',
       namespace: 'myapp',
     });
     const { service } = createServiceWithRedis(redisClient);
@@ -236,7 +236,7 @@ describe('CacheService', () => {
     const redisClient = {
       client: { del, eval: vi.fn(), scanIterator, unlink: vi.fn() },
       del,
-      keyPrefixSeparator: ':',
+      namespaceSeparator: ':',
       namespace: '',
       scanIterator,
       useUnlink: false,
@@ -258,7 +258,7 @@ describe('CacheService', () => {
     const redisClient = {
       client: { del, eval: vi.fn(), scanIterator, unlink: vi.fn() },
       del,
-      keyPrefixSeparator: ':',
+      namespaceSeparator: ':',
       namespace: '',
       scanIterator,
       useUnlink: false,

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Form, Input, Select, Space, Switch } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -62,7 +62,6 @@ export const UserForm: React.FC<IUserFormProps> = ({
   const {
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<CreateUserFormData | UpdateUserFormData>({
     resolver: zodResolver(schema),
@@ -79,26 +78,6 @@ export const UserForm: React.FC<IUserFormProps> = ({
           roles: [],
         },
   });
-
-  // 当用户数据变化时重置表单
-  useEffect(() => {
-    setAvatarAttachmentId(undefined);
-
-    if (isEdit && user) {
-      reset({
-        username: user.username,
-        email: user.email || "",
-        isActive: user.isActive,
-      });
-    } else {
-      reset({
-        username: "",
-        email: "",
-        password: "",
-        roles: [],
-      });
-    }
-  }, [user, isEdit, reset]);
 
   const onFormSubmit = (data: CreateUserFormData | UpdateUserFormData) => {
     onSubmit({

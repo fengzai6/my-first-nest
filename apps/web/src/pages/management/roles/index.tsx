@@ -310,6 +310,7 @@ export const Roles = () => {
         destroyOnHidden
       >
         <RoleForm
+          key={editingRole?.id ?? "create"}
           role={editingRole}
           permissions={permissions}
           onSubmit={(data: ICreateRoleDto | IUpdateRoleDto) => {

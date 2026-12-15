@@ -66,11 +66,9 @@ export const DataTable = <T extends object>({
       : sortedData;
   }
 
-  useEffect(() => {
-    if (!controlledPage && internalPage !== page) {
-      setInternalPage(page);
-    }
-  }, [controlledPage, internalPage, page]);
+  if (!controlledPage && internalPage !== page) {
+    setInternalPage(page);
+  }
 
   const handlePaginationChange = (nextPage: number, nextPageSize: number) => {
     if (onPaginationChange) {

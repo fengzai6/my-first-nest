@@ -1,7 +1,7 @@
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, List, message, Space, Typography, Upload } from "antd";
 import type { UploadProps } from "antd";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { DeleteAttachment, UploadAttachment } from "@/services/api/attachment";
 import {
@@ -48,7 +48,10 @@ export const AttachmentUpload = ({
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const valueRef = useRef(value);
   const pendingCountRef = useRef(0);
-  valueRef.current = value;
+
+  useLayoutEffect(() => {
+    valueRef.current = value;
+  }, [value]);
 
   const handleUpload: UploadProps["customRequest"] = async ({
     file,

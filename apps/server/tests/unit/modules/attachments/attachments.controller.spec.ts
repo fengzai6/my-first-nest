@@ -1,8 +1,7 @@
 import type { Attachment } from '@/modules/attachments/entities/attachment.entity';
 import { AttachmentsController } from '@/modules/attachments/attachments.controller';
 import type { AttachmentsService } from '@/modules/attachments/attachments.service';
-import type { IAttachmentStorage } from '@/modules/attachments/interfaces/attachment-storage.interface';
-import { DECORATORS } from '@nestjs/swagger/dist/constants';
+import { DECORATORS } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Readable, Writable } from 'stream';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 const getSecurityMetadata = (methodName: keyof AttachmentsController) =>
   Reflect.getMetadata(
     DECORATORS.API_SECURITY,
-    AttachmentsController.prototype[methodName],
+    Reflect.get(AttachmentsController.prototype, methodName),
   ) as Array<Record<string, string[]>> | undefined;
 
 const createResponse = () => {
@@ -43,10 +42,7 @@ describe('AttachmentsController', () => {
     const service = {
       getContent,
     } as unknown as AttachmentsService;
-    const controller = new AttachmentsController(
-      service,
-      {} as never as IAttachmentStorage,
-    );
+    const controller = new AttachmentsController(service, {} as never);
     const { headers, response } = createResponse();
 
     await controller.getContent(

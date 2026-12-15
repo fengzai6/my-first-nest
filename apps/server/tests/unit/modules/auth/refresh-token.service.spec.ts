@@ -115,7 +115,7 @@ const createQueryBuilder = (): MockQueryBuilder => {
     delete: vi.fn(() => queryBuilder),
     from: vi.fn(() => queryBuilder),
     where: vi.fn(() => queryBuilder),
-    execute: vi.fn(() => Promise.resolve({ affected: 0 as number | null })),
+    execute: vi.fn(() => Promise.resolve({ affected: 0 })),
   } as MockQueryBuilder;
 
   return queryBuilder;
@@ -272,7 +272,7 @@ describe('RefreshTokenService', () => {
 
     expect(repository.findOne).toHaveBeenCalledWith({
       where: { token: 'old-refresh-token' },
-      relations: ['user'],
+      relations: { user: true },
     });
     expect(repository.update).toHaveBeenCalledWith('refresh-token-id', {
       token: 'refresh-token-for-user-id',

@@ -14,7 +14,11 @@ export const useJobSse = (
   enabled: boolean,
   onTerminal?: (jobId: string) => void,
 ) => {
-  const [connectionState, setConnectionState] = useState<SseState>("closed");
+  const activeJobId = enabled ? jobId : null;
+  const [trackedId, setTrackedId] = useState(activeJobId);
+  const [connectionState, setConnectionState] = useState<SseState>(
+    activeJobId ? "connecting" : "closed",
+  );
   const [error, setError] = useState<Error | null>(null);
   const [lastEventAt, setLastEventAt] = useState<number | null>(null);
 
@@ -48,18 +52,12 @@ export const useJobSse = (
     setLastEventAt(Date.now());
   });
 
-  useEffect(() => {
-    if (!enabled || !jobId) {
-      setConnectionState("closed");
-      setError(null);
-      setLastEventAt(null);
-      return;
-    }
-
-    setConnectionState("connecting");
+  if (trackedId !== activeJobId) {
+    setTrackedId(activeJobId);
+    setConnectionState(activeJobId ? "connecting" : "closed");
     setError(null);
     setLastEventAt(null);
-  }, [enabled, jobId]);
+  }
 
   useEffect(() => {
     if (!enabled) {

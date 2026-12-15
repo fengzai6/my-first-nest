@@ -2,7 +2,7 @@ name: my-first-nest
 
 services:
   seq:
-    image: datalust/seq:latest
+    image: datalust/seq:2026.2.17886
     container_name: my-first-nest-seq
     restart: on-failure:5
     environment:

@@ -10,7 +10,7 @@ import {
   Tag,
 } from "antd";
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import type { IUpdateUserRolesDto, IUpdateUserSpecialRolesDto } from "@/services/dtos/user";
@@ -50,7 +50,6 @@ export const RoleAssignmentForm: React.FC<IRoleAssignmentFormProps> = ({
     handleSubmit,
     reset,
     formState: { errors },
-    watch,
   } = useForm<RoleAssignmentFormData>({
     resolver: zodResolver(roleAssignmentSchema),
     defaultValues: {
@@ -59,8 +58,10 @@ export const RoleAssignmentForm: React.FC<IRoleAssignmentFormProps> = ({
     },
   });
 
-  const selectedRoles = watch("roles");
-  const selectedSpecialRoles = watch("specialRoles");
+  const [selectedRoles, selectedSpecialRoles] = useWatch({
+    control,
+    name: ["roles", "specialRoles"],
+  });
 
   // 当用户数据变化时重置表单
   useEffect(() => {

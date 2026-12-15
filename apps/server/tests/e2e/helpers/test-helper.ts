@@ -59,12 +59,11 @@ export class TestHelper {
     this.app.setGlobalPrefix('api');
     appUse(this.app);
 
+    // 初始化雪花ID
+    initSnowflake(0n, 0n);
     await this.app.init();
 
     this.dataSource = moduleFixture.get(DataSource);
-
-    // 初始化雪花ID
-    initSnowflake(0n, 0n);
     this.initialized = true;
 
     return this;
@@ -72,9 +71,12 @@ export class TestHelper {
 
   async close() {
     if (!this.initialized) return;
-    resetSnowflake();
-    await this.app.close();
-    this.initialized = false;
+    try {
+      await this.app.close();
+    } finally {
+      resetSnowflake();
+      this.initialized = false;
+    }
   }
 
   getHttpServer(): Server {
@@ -134,8 +136,7 @@ export class TestHelper {
    */
   private extractRefreshToken(res: request.Response): string {
     const cookies = res.headers['set-cookie'] as unknown as
-      | string[]
-      | undefined;
+      string[] | undefined;
     if (!cookies) return '';
 
     const rtCookie = cookies.find((c) => c.startsWith('refreshToken='));

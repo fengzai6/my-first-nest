@@ -18,9 +18,9 @@ my-first-nest/
 
 | 层级 | 技术 |
 |------|------|
-| 包管理 | Yarn 4 (Berry) Workspaces |
-| 后端 | NestJS 11, TypeORM, PostgreSQL, JWT, Passport, Socket.IO |
-| 前端 | React 19, Vite, Tailwind CSS 4, Ant Design 5, Zustand, React Query |
+| 包管理 | Node.js 24 LTS, Yarn 4 (Berry) Workspaces |
+| 后端 | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO |
+| 前端 | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
 | 文档 | VitePress |
 | 代码质量 | ESLint, Prettier |
 

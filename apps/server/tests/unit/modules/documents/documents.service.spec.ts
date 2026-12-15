@@ -119,8 +119,8 @@ const createService = () => {
     syncDocumentAttachments,
     service: new DocumentsService(
       documentsRepository as unknown as Repository<Document>,
-      dataSource as unknown as DataSource,
-      rolesService as unknown as RolesService,
+      dataSource,
+      rolesService,
       attachmentsService as never,
     ),
   };

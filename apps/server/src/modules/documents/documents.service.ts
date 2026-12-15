@@ -116,20 +116,18 @@ export class DocumentsService {
     );
 
     return {
-      list: documents.map(
-        (document): IDocumentListItem => ({
-          id: document.id,
-          title: document.title,
-          status: document.status,
-          owner: {
-            id: document.owner?.id ?? '',
-            displayName: document.owner?.displayName ?? '已删除用户',
-          },
-          attachmentCount: counts.get(document.id) ?? 0,
-          createdAt: document.createdAt,
-          updatedAt: document.updatedAt,
-        }),
-      ),
+      list: documents.map((document): IDocumentListItem => ({
+        id: document.id,
+        title: document.title,
+        status: document.status,
+        owner: {
+          id: document.owner?.id ?? '',
+          displayName: document.owner?.displayName ?? '已删除用户',
+        },
+        attachmentCount: counts.get(document.id) ?? 0,
+        createdAt: document.createdAt,
+        updatedAt: document.updatedAt,
+      })),
       total,
       page,
       pageSize,

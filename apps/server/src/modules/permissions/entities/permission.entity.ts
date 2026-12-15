@@ -19,6 +19,9 @@ export class Permission extends BaseEntity {
   @Column({ nullable: true })
   description: string;
 
-  @ManyToMany(() => Role, (role) => role.permissions)
+  @ManyToMany(() => Role, (role) => role.permissions, {
+    onDelete: 'NO ACTION',
+    onUpdate: 'NO ACTION',
+  })
   roles: Role[];
 }

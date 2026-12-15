@@ -22,7 +22,7 @@
 
 ### 环境要求
 
-请确保你的开发环境已经安装了 [Node.js](https://nodejs.org/) (建议版本 >= 20.19.3).
+请使用 [Node.js](https://nodejs.org/) 24 LTS（24.11.0 起），并运行 `corepack enable` 启用项目指定的 Yarn。
 
 ### 安装依赖
 

@@ -2,6 +2,8 @@
 # Dependencies (will be installed in Docker)
 # ===========================================
 node_modules
+.yarn
+.codegraph
 */node_modules
 apps/*/node_modules
 packages/*/node_modules
@@ -29,6 +31,8 @@ apps/docs/.vitepress/cache
 # Environment files
 # ===========================================
 .env*
+**/.env*
+**/uploads
 !.env.example
 
 # ===========================================

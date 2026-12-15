@@ -122,7 +122,7 @@ export class UsersService {
 
   async findOne(
     criteria: FindOptionsWhere<User>,
-    relations?: string[] | FindOptionsRelations<User>,
+    relations?: FindOptionsRelations<User>,
   ) {
     const user = await this.userRepository.findOne({
       where: criteria,

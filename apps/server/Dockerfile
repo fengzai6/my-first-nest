@@ -1,8 +1,8 @@
 # ===========================================
 # 基础镜像
 # ===========================================
-FROM node:22-slim AS base
-RUN corepack enable && corepack prepare yarn@4.12.0 --activate
+FROM node:24-slim AS base
+RUN corepack enable
 WORKDIR /app
 
 # ===========================================
@@ -10,17 +10,13 @@ WORKDIR /app
 # ===========================================
 FROM base AS deps
 COPY package.json yarn.lock .yarnrc.yml ./
-COPY .yarn ./.yarn
 COPY apps/server/package.json ./apps/server/
 RUN yarn workspaces focus @my-first-nest/server
 
 # ===========================================
 # 构建阶段
 # ===========================================
-FROM base AS builder
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/server/node_modules ./apps/server/node_modules
-COPY package.json ./
+FROM deps AS builder
 COPY apps/server ./apps/server
 WORKDIR /app/apps/server
 RUN yarn build
@@ -30,7 +26,6 @@ RUN yarn build
 # ===========================================
 FROM base AS prod-deps
 COPY package.json yarn.lock .yarnrc.yml ./
-COPY .yarn ./.yarn
 COPY apps/server/package.json ./apps/server/
 RUN yarn workspaces focus @my-first-nest/server --production
 
@@ -43,11 +38,10 @@ ENV NODE_ENV=production
 RUN mkdir -p /app/uploads
 
 COPY package.json ./
-COPY apps/server/package.json ./apps/server/
+COPY --from=prod-deps /app/apps/server ./apps/server
 
 # 复制生产依赖
 COPY --from=prod-deps /app/node_modules ./node_modules
-COPY --from=prod-deps /app/apps/server/node_modules ./apps/server/node_modules
 
 # 复制构建产物
 COPY --from=builder /app/apps/server/dist ./apps/server/dist

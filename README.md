@@ -150,8 +150,8 @@
 
 ### 环境要求
 
-- **Node.js** (>= 20.19.5)
-- **Yarn** (>= 4.0.0) 推荐使用 Yarn 进行包管理
+- **Node.js** 24 LTS（24.11.0 起，使用 nvm 时在仓库根目录运行 `nvm use`）
+- **Yarn** 4（运行 `corepack enable`，具体版本由根目录 `packageManager` 指定）
 - **PostgreSQL** (>= 12.0)
 
 ### 安装依赖

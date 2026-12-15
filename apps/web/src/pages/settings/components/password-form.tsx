@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Form, Input, Space } from "antd";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
@@ -35,7 +35,6 @@ export const PasswordForm: React.FC<IPasswordFormProps> = ({
     control,
     handleSubmit,
     formState: { errors },
-    watch,
   } = useForm<PasswordFormData>({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
@@ -45,7 +44,7 @@ export const PasswordForm: React.FC<IPasswordFormProps> = ({
     },
   });
 
-  const newPassword = watch("newPassword");
+  const newPassword = useWatch({ control, name: "newPassword" });
 
   const onFormSubmit = (data: PasswordFormData) => {
     onSubmit({

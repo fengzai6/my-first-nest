@@ -31,7 +31,7 @@ export const seedRoles = async (dataSource: DataSource) => {
   for (const role of roles) {
     const exist = await roleRepository.findOne({
       where: { code: role.code },
-      relations: ['permissions'],
+      relations: { permissions: true },
     });
 
     if (exist) {

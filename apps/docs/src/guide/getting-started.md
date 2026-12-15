@@ -2,8 +2,8 @@
 
 ## 环境要求
 
-- Node.js (>= 20.19.3)
-- npm 或 yarn
+- Node.js 24 LTS（24.11.0 起）
+- Yarn 4（使用 `corepack enable` 启用）
 - PostgreSQL
 
 ## 安装依赖

@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitepress';
-import nav from './nav';
-import sidebars from './sidebars';
+import nav from './nav.ts';
+import sidebars from './sidebars/index.ts';
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({

@@ -53,7 +53,7 @@ export class CacheService {
       ) => Promise<number>;
     };
     const namespace = redisStore.namespace;
-    const separator = redisStore.keyPrefixSeparator;
+    const separator = redisStore.namespaceSeparator;
     const formatKey = (key: string) =>
       namespace ? `${namespace}${separator}${key}` : key;
     const ttlMs = ttlSeconds * 1000;
@@ -121,7 +121,7 @@ export class CacheService {
     }
 
     const namespace = redisStore.namespace;
-    const separator = redisStore.keyPrefixSeparator;
+    const separator = redisStore.namespaceSeparator;
     const fullPattern = namespace
       ? `${namespace}${separator}${pattern}`
       : pattern;

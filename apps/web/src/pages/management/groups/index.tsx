@@ -18,7 +18,7 @@ import {
   Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { GroupTree } from "@/components/group-tree";
 import { DataTable } from "@/components/data-table";
@@ -50,7 +50,7 @@ export const Groups = () => {
   const [isGroupFormOpen, setIsGroupFormOpen] = useState(false);
   const [isMemberManagementOpen, setIsMemberManagementOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<IGroup | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<IGroup | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<IGroup["id"] | null>(null);
   const [viewMode, setViewMode] = useState<"tree" | "table">("table");
 
   const queryClient = useQueryClient();
@@ -93,37 +93,8 @@ export const Groups = () => {
     return result;
   };
 
-  // 用 useMemo 缓存扁平化结果：flattenGroups 每次返回新对象，若直接在渲染体调用，
-  // 下方依赖 allGroups 的 useEffect 会因引用变化无限触发。
-  const allGroups = useMemo(
-    () => flattenGroups(groupTrees),
-    [groupTrees],
-  );
-
-  // 当群组数据更新时，同步更新选中的群组数据
-  useEffect(() => {
-    if (!selectedGroup) return;
-
-    const updatedGroup = allGroups.find((g) => g.id === selectedGroup.id);
-    if (!updatedGroup) return;
-
-    // 仅在「成员数量」或「成员角色」实际变化时才更新 selectedGroup，
-    // 否则会与 allGroups 引用变化叠加形成 setState → re-render → effect 循环。
-    const currentMemberCount = selectedGroup.members?.length || 0;
-    const updatedMemberCount = updatedGroup.members?.length || 0;
-    const memberCountChanged = currentMemberCount !== updatedMemberCount;
-
-    const rolesChanged =
-      !memberCountChanged &&
-      !!selectedGroup.members?.some((member, index) => {
-        const updatedMember = updatedGroup.members?.[index];
-        return updatedMember && member.role !== updatedMember.role;
-      });
-
-    if (memberCountChanged || rolesChanged) {
-      setSelectedGroup(updatedGroup);
-    }
-  }, [allGroups, selectedGroup]);
+  const allGroups = flattenGroups(groupTrees);
+  const selectedGroup = allGroups.find((group) => group.id === selectedGroupId) ?? null;
 
   // 创建群组
   const createGroupMutation = useMutation({
@@ -235,7 +206,7 @@ export const Groups = () => {
 
   // 处理管理成员
   const handleManageMembers = (group: IGroup) => {
-    setSelectedGroup(group);
+    setSelectedGroupId(group.id);
     setIsMemberManagementOpen(true);
   };
 
@@ -478,7 +449,7 @@ export const Groups = () => {
         open={isMemberManagementOpen}
         onCancel={() => {
           setIsMemberManagementOpen(false);
-          setSelectedGroup(null);
+          setSelectedGroupId(null);
         }}
         footer={null}
         width={800}

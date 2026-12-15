@@ -14,7 +14,10 @@ export class Role extends BaseEntity {
   @Column({ unique: true })
   code: string;
 
-  @ManyToMany(() => User, (user) => user.roles)
+  @ManyToMany(() => User, (user) => user.roles, {
+    onDelete: 'NO ACTION',
+    onUpdate: 'NO ACTION',
+  })
   users: User[];
 
   @ManyToMany(() => Permission, (permission) => permission.roles, {

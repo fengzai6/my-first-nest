@@ -27,7 +27,7 @@ export class GroupsService {
     if (parentId) {
       const parentGroup = await this.groupTreeRepository.findOne({
         where: { id: parentId },
-        relations: ['organizationGroup'],
+        relations: { organizationGroup: true },
       });
 
       if (!parentGroup) {
@@ -119,7 +119,7 @@ export class GroupsService {
   async updateGroup(groupId: string, { parentId, ...data }: UpdateGroupDto) {
     const group = await this.groupTreeRepository.findOne({
       where: { id: groupId },
-      relations: ['organizationGroup'],
+      relations: { organizationGroup: true },
     });
 
     if (!group) {

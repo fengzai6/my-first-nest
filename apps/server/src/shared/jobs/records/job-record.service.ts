@@ -251,7 +251,7 @@ export class JobRecordService {
   }
 
   private stringifyError(error: unknown): string {
-    let message = 'Unknown error';
+    let message: string;
     if (error instanceof Error) message = error.message;
     else if (typeof error === 'string') message = error;
     else {

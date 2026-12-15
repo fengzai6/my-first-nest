@@ -58,11 +58,11 @@ SET user:123 "{...}" EX 600   # 10 分钟后这个 Key 会自动消失
 多个项目共用一个 Redis 实例时，必须用前缀隔离：
 
 ```
-my-first-nest::users:123     # 项目 A
+my-first-nest:::users:123    # 项目 A
 ecommerce::users:123          # 项目 B
 ```
 
-否则 Key 撞了就互相覆盖。本项目用环境变量 `REDIS_KEY_PREFIX` 配置，默认 `my-first-nest:`。最终落地 Key 形如 `my-first-nest::users:123`（Keyv 用 `::` 拼接 namespace 与 key）。
+本项目用环境变量 `REDIS_KEY_PREFIX` 配置命名空间，默认 `my-first-nest:`。末尾的冒号属于命名空间本身，`@keyv/redis` 再用 `namespaceSeparator`（默认 `::`）拼接业务键，因此实际键名是 `my-first-nest:::users:123`。按模式失效时必须使用与适配器相同的分隔符。
 
 ### 3.4 序列化（Serialization）
 

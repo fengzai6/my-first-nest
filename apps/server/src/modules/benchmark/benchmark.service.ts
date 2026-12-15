@@ -79,7 +79,7 @@ export class BenchmarkService {
    */
   async batchQuery(count: number = 100) {
     // 获取所有用户 ID
-    const users = await this.userRepository.find({ select: ['id'] });
+    const users = await this.userRepository.find({ select: { id: true } });
     if (users.length === 0) {
       return { error: '数据库中没有用户数据，请先创建用户' };
     }
@@ -143,7 +143,7 @@ export class BenchmarkService {
    */
   async scenarioTest() {
     // 获取所有用户 ID
-    const users = await this.userRepository.find({ select: ['id'] });
+    const users = await this.userRepository.find({ select: { id: true } });
     if (users.length === 0) {
       return { error: '数据库中没有用户数据，请先创建用户' };
     }

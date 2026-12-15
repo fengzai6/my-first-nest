@@ -60,12 +60,10 @@ const buildRedisUrl = (redis: {
         });
 
         return {
-          // KeyvRedis 自己会加 namespace::，这里再开 useKeyPrefix 会变成 prefix:prefix::key
           stores: [
             new Keyv({
               store: keyvRedis,
               namespace: redis.keyPrefix,
-              useKeyPrefix: false,
             }),
           ],
           ttl,

@@ -427,6 +427,7 @@ export const Users = () => {
         destroyOnHidden
       >
         <UserForm
+          key={editingUser?.id ?? "create"}
           user={editingUser}
           roles={roles}
           onSubmit={(data) => {

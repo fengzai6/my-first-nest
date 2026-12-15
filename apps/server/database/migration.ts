@@ -1,6 +1,6 @@
 import { execSync } from 'child_process';
 
-const command = `ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d database/data-source.ts`;
+const command = `ts-node -r tsconfig-paths/register "${require.resolve('typeorm/cli')}" -d database/data-source.ts`;
 
 const run = (command: string) => {
   try {

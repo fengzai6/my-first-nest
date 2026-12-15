@@ -1,6 +1,6 @@
 import { requestContextStorage } from '@/common/context/request-context';
 import { requestContextMiddleware } from '@/common/middleware/request-context.middleware';
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('requestContextMiddleware', () => {
@@ -26,7 +26,7 @@ describe('requestContextMiddleware', () => {
         ip: '127.0.0.1',
       } as Request,
       {} as Response,
-      next as unknown as NextFunction,
+      next,
     );
 
     expect(next).toHaveBeenCalledOnce();

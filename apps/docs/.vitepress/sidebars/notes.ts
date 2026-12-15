@@ -1,4 +1,4 @@
-import { DefaultTheme } from 'vitepress';
+import type { DefaultTheme } from 'vitepress';
 
 const notes: DefaultTheme.SidebarMulti = {
   '/notes/': [
@@ -9,6 +9,7 @@ const notes: DefaultTheme.SidebarMulti = {
     {
       text: '开发笔记',
       items: [
+        { text: '运行环境与依赖升级', link: '/notes/runtime' },
         { text: '用户认证', link: '/notes/user-auth' },
         { text: '用户权限', link: '/notes/user-permission' },
         { text: 'Redis 缓存', link: '/notes/redis-cache' },

@@ -1,5 +1,5 @@
 import { Button, Checkbox, Form, Input, Space, Typography } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import type { ICreateRoleDto, IUpdateRoleDto } from "@/services/dtos/role";
 import type { IPermission } from "@/services/types/permission";
@@ -24,21 +24,9 @@ export const RoleForm: React.FC<IRoleFormProps> = ({
   loading,
 }) => {
   const [form] = Form.useForm();
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (role) {
-      form.setFieldsValue({
-        name: role.name,
-        code: role.code,
-        description: role.description,
-      });
-      setSelectedPermissions(role.permissions.map((p) => p.code));
-    } else {
-      form.resetFields();
-      setSelectedPermissions([]);
-    }
-  }, [role, form]);
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
+    () => role?.permissions.map((permission) => permission.code) ?? [],
+  );
 
   const handleSubmit = () => {
     form.validateFields().then((values) => {
@@ -73,6 +61,7 @@ export const RoleForm: React.FC<IRoleFormProps> = ({
     <div className="py-4">
       <Form
         form={form}
+        initialValues={role ?? undefined}
         layout="vertical"
         onFinish={handleSubmit}
         autoComplete="off"
