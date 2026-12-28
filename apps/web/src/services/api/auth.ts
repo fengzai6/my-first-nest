@@ -1,17 +1,26 @@
 import type { ILoginDto, ILoginResponse, ISignUpDto } from "../dtos/auth";
 import type { IUser } from "../types/user";
-import http from "./new-http";
+import http, { anonymousSignal } from "./new-http";
 
-const anonymous = { headers: { Authorization: "" } };
+const headers = { Authorization: "" };
+let loginAttempt: AbortController | undefined;
 
 export const SignUp = async (data: ISignUpDto) => {
-  const res = await http.post<IUser>("/auth/signup", data, anonymous);
+  const res = await http.post<IUser>("/auth/signup", data, {
+    headers,
+    signal: anonymousSignal(),
+  });
 
   return res.data;
 };
 
 export const Login = async (data: ILoginDto) => {
-  const res = await http.post<ILoginResponse>("/auth/login", data, anonymous);
+  loginAttempt?.abort();
+  loginAttempt = new AbortController();
+  const res = await http.post<ILoginResponse>("/auth/login", data, {
+    headers,
+    signal: AbortSignal.any([anonymousSignal(), loginAttempt.signal]),
+  });
 
   return res.data;
 };

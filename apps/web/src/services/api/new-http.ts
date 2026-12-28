@@ -1,9 +1,8 @@
 import queryClient from "@/lib/query-client";
-import { useUserStore } from "@/stores/user";
+import { syncStoredSession, useUserStore } from "@/stores/user";
 import { message } from "antd";
 import axios from "axios";
 import { createHttpClient } from "fzkit/http-client";
-import { isCredentialError } from "fzkit/session";
 import { createAuthSession, isLoginExpired } from "./auth-session";
 
 const createClient = ({
@@ -22,8 +21,7 @@ const createClient = ({
     dedupePolicy: { enabled: true },
     onError: (error, context) => {
       if (
-        (context.type === "refresh" &&
-          (isCredentialError(error, "expired") || isLoginExpired(error))) ||
+        (context.type === "refresh" && isLoginExpired(error)) ||
         (axios.isCancel(error) && isExpired())
       ) {
         return new Error("登录已过期，请重新登录", { cause: error });
@@ -36,6 +34,8 @@ const createClient = ({
 
   http.interceptors.request.use((config) => {
     if (config.data instanceof FormData) config.headers.delete("Content-Type");
+    if (config.headers.get("Authorization") === "") return config;
+    if (credential && !signal.aborted) syncStoredSession();
     if (config.signal instanceof AbortSignal && config.signal !== signal) {
       config.signal = AbortSignal.any([signal, config.signal]);
     }
@@ -54,10 +54,12 @@ const createClient = ({
 };
 
 export let authSession = createAuthSession(useUserStore.getState().jwtToken);
+export { anonymousSignal } from "@/stores/user";
 let http = createClient(authSession);
 
-useUserStore.subscribe(({ jwtToken }) => {
-  if (authSession.owns(jwtToken)) return;
+useUserStore.subscribe(({ jwtToken, sessionId }, previousState) => {
+  if (sessionId === previousState.sessionId && authSession.owns(jwtToken))
+    return;
   const previous = authSession;
   authSession = createAuthSession(jwtToken);
   http = createClient(authSession);

@@ -1,12 +1,13 @@
 import type { IJwtToken } from "@/services/types/token";
-import { useUserStore } from "@/stores/user";
+import { expireStoredSession, useUserStore } from "@/stores/user";
 import { message } from "antd";
 import axios from "axios";
-import { createCredential } from "fzkit/session";
+import { createCredential, isCredentialError } from "fzkit/session";
 import { RefreshToken } from "./refresh-token";
 
 export const isLoginExpired = (error: unknown) =>
-  axios.isAxiosError(error) && error.response?.status === 401;
+  isCredentialError(error, "expired") ||
+  (axios.isAxiosError(error) && error.response?.status === 401);
 
 export const createAuthSession = (initial: IJwtToken | null) => {
   const controller = new AbortController();
@@ -22,7 +23,7 @@ export const createAuthSession = (initial: IJwtToken | null) => {
             if (signal.aborted) return;
             if (!value) {
               expired = true;
-              useUserStore.getState().logout();
+              expireStoredSession();
               return;
             }
             persisted = value;

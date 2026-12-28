@@ -2,6 +2,9 @@ import { Logger } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import type { RedisClientType } from '@redis/client';
 
+const toSeconds = (milliseconds: number) =>
+  milliseconds > 0 ? Math.ceil(milliseconds / 1000) : 0;
+
 /** ThrottlerStorageRecord 的返回类型（@nestjs/throttler 未导出） */
 interface ThrottlerStorageRecord {
   totalHits: number;
@@ -42,7 +45,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
       this.logger.warn('Redis 不可用，限流降级为不限流');
       return {
         totalHits: 0,
-        timeToExpire: ttl,
+        timeToExpire: toSeconds(ttl),
         isBlocked: false,
         timeToBlockExpire: 0,
       };
@@ -57,9 +60,9 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
       if (blockTtl > 0) {
         return {
           totalHits: limit + 1,
-          timeToExpire: ttl,
+          timeToExpire: toSeconds(ttl),
           isBlocked: true,
-          timeToBlockExpire: blockTtl,
+          timeToBlockExpire: toSeconds(blockTtl),
         };
       }
 
@@ -77,7 +80,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
         arguments: [String(ttl)],
       })) as number;
 
-      const timeToExpire = await this.client.pTTL(throttleKey);
+      const timeToExpire = toSeconds(await this.client.pTTL(throttleKey));
 
       // 超过限制，设置阻塞
       if (totalHits > limit) {
@@ -88,7 +91,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
           totalHits,
           timeToExpire,
           isBlocked: true,
-          timeToBlockExpire: blockDuration,
+          timeToBlockExpire: toSeconds(blockDuration),
         };
       }
 
@@ -106,7 +109,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
       );
       return {
         totalHits: 0,
-        timeToExpire: ttl,
+        timeToExpire: toSeconds(ttl),
         isBlocked: false,
         timeToBlockExpire: 0,
       };

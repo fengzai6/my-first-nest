@@ -1,5 +1,8 @@
+import { syncStoredSession, useUserStore } from "@/stores/user";
 import axios from "axios";
+import { CredentialError } from "fzkit/session";
 import type { ILoginResponse } from "../dtos/auth";
+import { getTokenSubject } from "./token-subject";
 
 const http = axios.create({
   baseURL: "/api",
@@ -7,6 +10,11 @@ const http = axios.create({
 });
 
 export const RefreshToken = async (signal: AbortSignal) => {
+  const previous = useUserStore.getState().jwtToken;
+  const subject = previous && getTokenSubject(previous.accessToken);
+  if (!subject || !syncStoredSession()) {
+    throw new CredentialError("expired", "无法确认当前登录身份");
+  }
   const { data } = await http.post<ILoginResponse>(
     "/auth/refresh-token",
     undefined,
@@ -14,10 +22,10 @@ export const RefreshToken = async (signal: AbortSignal) => {
   );
   if (
     typeof data?.accessToken !== "string" ||
-    !data.accessToken.trim() ||
+    getTokenSubject(data.accessToken) !== subject ||
     !Number.isFinite(data.expiresAt)
   ) {
-    throw new Error("刷新凭据响应格式无效");
+    throw new CredentialError("expired", "刷新凭据与当前登录不匹配");
   }
   return data;
 };

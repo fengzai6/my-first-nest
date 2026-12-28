@@ -76,6 +76,8 @@
 4. 首次命中时设置 `PEXPIRE`
 5. 超过 limit 后写入 block key
 
+配置、Redis 的 `PEXPIRE`、`PX` 和 `pTTL` 都用毫秒。适配器仅在返回时将 `timeToExpire` 和 `timeToBlockExpire` 向上取整到秒，非正值按 0 秒返回。守卫直接用这两个值设置 `X-RateLimit-Reset` 和 `Retry-After`。例如首次阻塞 60,000 毫秒时返回 `Retry-After: 60`，剩余 44,001 毫秒时返回 45。
+
 ### 3. 退化行为
 
 - 未配置 Redis：缓存模块使用内存 store，应用正常启动

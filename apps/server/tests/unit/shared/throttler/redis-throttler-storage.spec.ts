@@ -1,4 +1,7 @@
 import { RedisThrottlerStorage } from '@/shared/throttler/redis-throttler-storage';
+import { AppThrottlerGuard } from '@/shared/throttler/throttler.guard';
+import { Reflector } from '@nestjs/core';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host';
 import { RedisClientType } from '@redis/client';
 import { beforeEach, describe, expect, it, MockInstance, vi } from 'vitest';
 
@@ -42,7 +45,7 @@ describe('RedisThrottlerStorage', () => {
       storage.increment('ip', 1000, 10, 5000, 'default'),
     ).resolves.toEqual({
       totalHits: 0,
-      timeToExpire: 1000,
+      timeToExpire: 1,
       isBlocked: false,
       timeToBlockExpire: 0,
     });
@@ -54,15 +57,15 @@ describe('RedisThrottlerStorage', () => {
       redis as unknown as RedisClientType,
     );
 
-    redis.pTTL.mockResolvedValueOnce(3000);
+    redis.pTTL.mockResolvedValueOnce(3001);
 
     await expect(
       storage.increment('ip', 1000, 10, 5000, 'default'),
     ).resolves.toEqual({
       totalHits: 11,
-      timeToExpire: 1000,
+      timeToExpire: 1,
       isBlocked: true,
-      timeToBlockExpire: 3000,
+      timeToBlockExpire: 4,
     });
     expect(redis.eval).not.toHaveBeenCalled();
   });
@@ -80,10 +83,52 @@ describe('RedisThrottlerStorage', () => {
       storage.increment('ip', 1000, 10, 5000, 'default'),
     ).resolves.toEqual({
       totalHits: 2,
-      timeToExpire: 900,
+      timeToExpire: 1,
       isBlocked: false,
       timeToBlockExpire: 0,
     });
+  });
+
+  it.each([-2, -1, 0])('计数 pTTL 为 %i 时返回零秒', async (ttl) => {
+    const redis = createRedis();
+    const storage = new RedisThrottlerStorage(
+      redis as unknown as RedisClientType,
+    );
+    redis.pTTL.mockResolvedValueOnce(-2).mockResolvedValueOnce(ttl);
+    await expect(
+      storage.increment('ip', 1000, 10, 5000, 'default'),
+    ).resolves.toMatchObject({ timeToExpire: 0, isBlocked: false });
+  });
+
+  it('守卫将首次超限和剩余阻塞时间以秒写入 Retry-After', async () => {
+    const redis = createRedis();
+    redis.pTTL
+      .mockResolvedValueOnce(-2)
+      .mockResolvedValueOnce(900)
+      .mockResolvedValueOnce(44_001);
+    redis.eval.mockResolvedValue(11);
+    const guard = new AppThrottlerGuard(
+      [{ ttl: 60_000, limit: 10 }],
+      new RedisThrottlerStorage(redis as unknown as RedisClientType),
+      new Reflector(),
+    );
+    await guard.onModuleInit();
+    const setHeader = vi.fn();
+    const context = new ExecutionContextHost(
+      [{ ip: '127.0.0.1', headers: {} }, { setHeader }],
+      AppThrottlerGuard,
+      () => undefined,
+    );
+    for (const seconds of [60, 45]) {
+      await expect(guard.canActivate(context)).rejects.toMatchObject({
+        status: 429,
+      });
+      expect(setHeader).toHaveBeenLastCalledWith('Retry-After', seconds);
+    }
+    expect(redis.eval).toHaveBeenCalledExactlyOnceWith(
+      expect.any(String),
+      expect.objectContaining({ arguments: ['60000'] }),
+    );
   });
 
   it('should set block key when hits exceed limit', async () => {
@@ -100,7 +145,8 @@ describe('RedisThrottlerStorage', () => {
     ).resolves.toMatchObject({
       totalHits: 11,
       isBlocked: true,
-      timeToBlockExpire: 5000,
+      timeToExpire: 1,
+      timeToBlockExpire: 5,
     });
     expect(redis.set).toHaveBeenCalledWith('throttle:block:default:ip', '1', {
       PX: 5000,
@@ -119,7 +165,7 @@ describe('RedisThrottlerStorage', () => {
       storage.increment('ip', 1000, 10, 5000, 'default'),
     ).resolves.toEqual({
       totalHits: 0,
-      timeToExpire: 1000,
+      timeToExpire: 1,
       isBlocked: false,
       timeToBlockExpire: 0,
     });

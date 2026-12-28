@@ -2,6 +2,7 @@ import {
   joinRoom as emitJoinRoom,
   leaveRoom as emitLeaveRoom,
   socket,
+  stopSocket,
 } from "@/services/api/socket-client";
 import type {
   AckResponse,
@@ -68,6 +69,7 @@ export const useSocket = (): UseSocketReturn => {
     return () => {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
+      stopSocket();
     };
   }, []);
 
