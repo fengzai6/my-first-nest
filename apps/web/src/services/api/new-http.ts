@@ -1,67 +1,68 @@
-import { RefreshToken } from "@/services/api/refresh-token";
-import {
-  AUTH_REFRESH_SCOPE_KEY,
-  tokenRefreshManager,
-} from "@/services/api/token-refresh-manager";
+import queryClient from "@/lib/query-client";
 import { useUserStore } from "@/stores/user";
 import { message } from "antd";
-import { createHttpClient } from "fzkit";
+import axios from "axios";
+import { createHttpClient } from "fzkit/http-client";
+import { isCredentialError } from "fzkit/session";
+import { createAuthSession, isLoginExpired } from "./auth-session";
 
-const NO_AUTO_REFRESH_API_LIST = ["/auth/login", "/auth/refresh-token"];
-
-const newHttp = createHttpClient({
-  axiosConfig: {
-    baseURL: "/api",
-    headers: {
-      "Content-Type": "application/json",
+const createClient = ({
+  credential,
+  signal,
+  isExpired,
+}: ReturnType<typeof createAuthSession>) => {
+  const http = createHttpClient({
+    axiosConfig: {
+      baseURL: "/api",
+      headers: { "Content-Type": "application/json" },
+      timeout: 10_000,
+      signal,
     },
-    timeout: 1000 * 10,
-  },
-  dedupePolicy: {
-    enabled: true,
-  },
-  refreshBufferMs: import.meta.env.DEV ? 1000 * 10 : 60_000,
-  refreshManager: tokenRefreshManager,
-  refreshScopeKey: AUTH_REFRESH_SCOPE_KEY,
-  getAccessToken: () => {
-    const jwtToken = useUserStore.getState().jwtToken;
-    if (!jwtToken?.accessToken) return null;
+    credential,
+    dedupePolicy: { enabled: true },
+    onError: (error, context) => {
+      if (
+        (context.type === "refresh" &&
+          (isCredentialError(error, "expired") || isLoginExpired(error))) ||
+        (axios.isCancel(error) && isExpired())
+      ) {
+        return new Error("登录已过期，请重新登录", { cause: error });
+      }
+      if (signal.aborted || axios.isCancel(error)) return;
+      message.error(`HTTP Error: ${error.message || "请求失败"}`);
+      console.error("HTTP Error:", { message: error.message });
+    },
+  });
 
-    return {
-      token: jwtToken.accessToken,
-      expiresAt: jwtToken.expiresAt,
-    };
-  },
-  refreshAccessToken: async () => {
-    const { accessToken, expiresAt } = await RefreshToken();
+  http.interceptors.request.use((config) => {
+    if (config.data instanceof FormData) config.headers.delete("Content-Type");
+    if (config.signal instanceof AbortSignal && config.signal !== signal) {
+      config.signal = AbortSignal.any([signal, config.signal]);
+    }
+    return config;
+  });
 
-    return {
-      token: accessToken,
-      expiresAt,
-    };
-  },
-  onAuthFailure: () => {
-    useUserStore.getState().logout();
-  },
-  onError: (error) => {
-    message.error(`HTTP Error: ${error.message || "请求失败"}`);
-    console.error("HTTP Error:", {
-      message: error.message,
+  const subscribe = http.sse;
+  http.sse = (url, options) =>
+    subscribe(url, {
+      ...options,
+      signal: options?.signal
+        ? AbortSignal.any([signal, options.signal])
+        : signal,
     });
-  },
-  skipRefreshUrls: NO_AUTO_REFRESH_API_LIST,
-  errorMessages: {
-    refreshTokenExpired: "登录已过期，请重新登录",
-    loginExpired: "登录已失效，请重新登录",
-  },
+  return http;
+};
+
+export let authSession = createAuthSession(useUserStore.getState().jwtToken);
+let http = createClient(authSession);
+
+useUserStore.subscribe(({ jwtToken }) => {
+  if (authSession.owns(jwtToken)) return;
+  const previous = authSession;
+  authSession = createAuthSession(jwtToken);
+  http = createClient(authSession);
+  void previous.dispose();
+  queryClient.clear();
 });
 
-newHttp.interceptors.request.use((config) => {
-  if (config.data instanceof FormData) {
-    config.headers.delete("Content-Type");
-  }
-
-  return config;
-});
-
-export default newHttp;
+export { http as default };

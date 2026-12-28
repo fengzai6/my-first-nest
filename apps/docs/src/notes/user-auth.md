@@ -54,8 +54,8 @@ JWT 由三部分组成，使用 `.` 分隔：
     - 服务端的 `JwtAuthGuard` 会验证 Access Token 的有效性。如果验证通过，则允许访问。
 
 3.  **Access Token 过期**：
-    - 如果 Access Token 过期，API 请求将失败，并返回 401 Unauthorized 错误。
-    - 客户端检测到 401 错误后，自动向 `/auth/refresh-token` 端点发送请求，以获取新的 Access Token。
+    - 在过期前的续期窗口内，客户端先等待 `/auth/refresh-token` 成功，再发送需要鉴权的请求。
+    - 如果业务请求仍收到 401，只有不带请求体的 GET、HEAD、OPTIONS 可以自动恢复一次。上传、创建任务等写请求不自动重发。
 
 4.  **刷新 Token**：
     - 客户端请求 `/auth/refresh-token` 时，会自动在 Cookie 中携带 Refresh Token。
@@ -120,6 +120,8 @@ JWT 由三部分组成，使用 `.` 分隔：
       return this.authService.logout(refreshToken);
     }
     ```
+
+前端实现与验证见[前端共享登录凭据](./web-credential)。
 
 ## 核心代码实现
 

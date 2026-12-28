@@ -1457,7 +1457,7 @@ __metadata:
     eslint-plugin-prettier: "npm:^5.5.7"
     eslint-plugin-react-hooks: "npm:^7.1.1"
     eslint-plugin-react-refresh: "npm:^0.5.8"
-    fzkit: "npm:^0.2.1"
+    fzkit: "npm:^0.5.0"
     globals: "npm:^17.15.0"
     lucide-react: "npm:^1.91.0"
     next-themes: "npm:^0.4.6"
@@ -7350,14 +7350,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fzkit@npm:^0.2.1":
-  version: 0.2.1
-  resolution: "fzkit@npm:0.2.1"
+"fzkit@npm:^0.5.0":
+  version: 0.5.0
+  resolution: "fzkit@npm:0.5.0"
   dependencies:
     eventsource-parser: "npm:^3.0.0"
   peerDependencies:
     axios: ^1.7.0
-  checksum: 10c0/6d43284df99475ecc7dd7bbdfb725cf5670e6af4043424d2493231141bb9baa4f3dcf5c8eb80c0330310e13def2d5b96ad69eb7c484f9da05f98ade1f4759792
+  peerDependenciesMeta:
+    axios:
+      optional: true
+  checksum: 10c0/99bfe0b5216532ecfd71b14297ebdd3c31739b775f3f3e6bdcd9866669281ce8a82ac7683954399315a76a4e5633d746d21d526d41b86c37cd32757a6a7b0576
   languageName: node
   linkType: hard
 

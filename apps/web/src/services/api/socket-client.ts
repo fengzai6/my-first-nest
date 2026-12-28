@@ -1,13 +1,42 @@
-import { useUserStore } from "@/stores/user";
+import type { CredentialSnapshot } from "fzkit/session";
 import { io, Socket } from "socket.io-client";
-import { RefreshToken } from "./refresh-token";
+import { authSession } from "./new-http";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
 } from "./socket-event.types";
-import { tokenRefreshManager } from "./token-refresh-manager";
 
-const SOCKET_REFRESH_OWNER = Symbol("socket-refresh-owner");
+let used: CredentialSnapshot | undefined;
+let recovering = false;
+let retried = false;
+let attempt = 0;
+
+const stopSocket = () => {
+  attempt += 1;
+  used = undefined;
+  recovering = false;
+  retried = false;
+  socket.disconnect();
+  socket.sendBuffer.length = 0;
+};
+
+const authenticate = async (send: (data: { token: string }) => void) => {
+  const { credential, signal } = authSession;
+  if (!credential) return stopSocket();
+  const current = ++attempt;
+  used = undefined;
+  recovering = false;
+  signal.addEventListener("abort", stopSocket, { once: true });
+  try {
+    const snapshot = await credential.getCredential();
+    if (current !== attempt || signal.aborted) return;
+    if (!snapshot.token) return stopSocket();
+    used = snapshot;
+    send({ token: snapshot.token });
+  } catch {
+    if (current === attempt) stopSocket();
+  }
+};
 
 export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
   "/socket",
@@ -18,10 +47,7 @@ export const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(
     reconnectionDelay: 1000,
     reconnectionDelayMax: 30000,
     transports: ["websocket", "polling"],
-    auth: (cb) => {
-      const token = useUserStore.getState().jwtToken?.accessToken;
-      cb({ token });
-    },
+    auth: authenticate,
   },
 );
 
@@ -33,58 +59,32 @@ export const leaveRoom = (room: string): void => {
   socket.emit("leave-room", { room });
 };
 
-const resolveAccessToken = (result: unknown): string | undefined => {
-  if (typeof result === "string" && result) {
-    return result;
-  }
-
-  if (result && typeof result === "object" && "token" in result) {
-    const token = (result as { token?: unknown }).token;
-    if (typeof token === "string" && token) {
-      return token;
-    }
-  }
-
-  return useUserStore.getState().jwtToken?.accessToken;
-};
-
 export const handleRefreshAndReconnect = async (): Promise<void> => {
+  const { credential, signal } = authSession;
+  if (!credential || !used || recovering || signal.aborted) return;
+  if (retried) return stopSocket();
+  const current = attempt;
+  recovering = true;
   try {
-    const result = await tokenRefreshManager.runRefresh(async () => {
-      const { accessToken, expiresAt } = await RefreshToken();
-
-      return {
-        token: accessToken,
-        expiresAt,
-      };
-    }, SOCKET_REFRESH_OWNER);
-
-    const accessToken = resolveAccessToken(result);
-    if (!accessToken) {
-      useUserStore.getState().logout();
-      return;
-    }
-
-    socket.auth = { token: accessToken };
+    await credential.recover(used);
+    if (current !== attempt || signal.aborted) return;
+    retried = true;
+    used = undefined;
     socket.disconnect();
     socket.connect();
   } catch {
-    useUserStore.getState().logout();
+    if (current === attempt) stopSocket();
+  } finally {
+    if (current === attempt) recovering = false;
   }
 };
 
-// 连接中 guard 抛出的 401
-socket.on("exception", (error) => {
-  if (error.status === 401) {
-    handleRefreshAndReconnect();
-  }
+socket.on("connected", () => {
+  retried = false;
 });
 
-// 连接建立时 handleConnection 中的 401（server 主动 disconnect）
-socket.io.on("error", (error) => {
-  if (typeof error === "object" && error !== null && "status" in error) {
-    if ((error as { status?: number }).status === 401) {
-      handleRefreshAndReconnect();
-    }
+socket.on("exception", (error) => {
+  if (error.status === 401) {
+    void handleRefreshAndReconnect();
   }
 });

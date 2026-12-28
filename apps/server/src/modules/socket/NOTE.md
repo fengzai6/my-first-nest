@@ -220,15 +220,4 @@ A: 是的，Socket.IO v4 中 `join()` 和 `leave()` 返回 Promise，需要 awai
 
 ### Q: 如何处理 token 过期？
 
-A: 客户端监听 `exception` 事件，收到 401 时刷新 token 并重连：
-
-```typescript
-socket.on('exception', async (error) => {
-  if (error.status === 401) {
-    const newToken = await refreshToken();
-    socket.auth = { token: newToken };
-    socket.disconnect();
-    socket.connect();
-  }
-});
-```
+A: 客户端监听 `exception` 事件，收到 401 时用握手时的原始快照恢复凭据，再重新握手。服务端通过 `connected` 确认鉴权成功。详见[前端共享登录凭据](../../../../web/src/services/api/README.md)。

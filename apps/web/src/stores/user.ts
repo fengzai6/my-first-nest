@@ -8,6 +8,7 @@ interface IUserStore {
   jwtToken: IJwtToken | null;
   setUser: (user: IUser) => void;
   setJwtToken: (jwtToken: IJwtToken) => void;
+  renewJwtToken: (jwtToken: IJwtToken) => void;
   logout: () => void;
 }
 
@@ -29,9 +30,8 @@ export const useUserStore = create<IUserStore>()(
       user: defaultUser,
       jwtToken: null,
       setUser: (user) => set({ user }),
-      setJwtToken: (jwtToken) => {
-        set({ jwtToken });
-      },
+      setJwtToken: (jwtToken) => set({ user: defaultUser, jwtToken }),
+      renewJwtToken: (jwtToken) => set({ jwtToken }),
       logout: () => set({ user: defaultUser, jwtToken: null }),
     }),
     { name: "USER_STORE", storage: createJSONStorage(() => localStorage) },

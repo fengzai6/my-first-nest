@@ -1,4 +1,5 @@
 import { useSocket } from "@/hooks/use-socket";
+import type { ServerToClientEvents } from "@/services/api/socket-event.types";
 import { useUserStore } from "@/stores/user";
 import { Badge, Button, Card, Input, Space, Tag, Typography } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -44,9 +45,10 @@ export const SocketDemo = () => {
   }, [logs]);
 
   useEffect(() => {
-    on("connected", (data) => {
+    const handleConnected: ServerToClientEvents["connected"] = (data) => {
       addLog("system", `${data.message} (userId: ${data.userId})`);
-    });
+    };
+    on("connected", handleConnected);
 
     on("user-joined", (data) => {
       addLog("system", `${data.displayName} joined`);
@@ -89,12 +91,13 @@ export const SocketDemo = () => {
       addLog("broadcast", `${data.senderDisplayName}: ${data.message}`);
     });
 
-    on("exception", (data) => {
+    const handleException: ServerToClientEvents["exception"] = (data) => {
       addLog("error", `[${data.status}] ${data.message}`);
-    });
+    };
+    on("exception", handleException);
 
     return () => {
-      off("connected");
+      off("connected", handleConnected);
       off("user-joined");
       off("user-left");
       off("room-joined");
@@ -104,7 +107,7 @@ export const SocketDemo = () => {
       off("room-message");
       off("direct-message");
       off("broadcast-message");
-      off("exception");
+      off("exception", handleException);
     };
   }, [on, off, addLog]);
 
