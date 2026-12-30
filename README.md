@@ -29,7 +29,7 @@
 - 🎨 **前端应用** (React + TypeScript + Vite + Tailwind CSS)
 - 📚 **文档站点** (VitePress + Vue 3)
 
-采用 Yarn Workspace 进行包管理，实现代码共享和统一构建流程。
+采用 pnpm 工作区管理依赖，实现代码共享和统一构建流程。
 
 **项目特点：** `Monorepo架构` `最佳实践` `严格的TypeScript` `技术与时俱进` `代码可读性强` `功能完善` `技术栈覆盖广泛`
 
@@ -37,7 +37,7 @@
 
 ### 🏗️ 架构
 
-- **Yarn Workspace** - Monorepo 包管理
+- **pnpm Workspaces** - Monorepo 包管理
 - **TypeScript** - 类型安全的 JavaScript 超集
 
 ### 🚀 后端 (Server)
@@ -151,14 +151,14 @@
 ### 环境要求
 
 - **Node.js** 24 LTS（24.11.0 起，使用 nvm 时在仓库根目录运行 `nvm use`）
-- **Yarn** 4（运行 `corepack enable`，具体版本由根目录 `packageManager` 指定）
+- **pnpm** 12（运行 `corepack enable pnpm`，具体版本由根目录 `packageManager` 指定）
 - **PostgreSQL** (>= 12.0)
 
 ### 安装依赖
 
 ```bash
 # 安装所有应用的依赖
-yarn install
+pnpm install
 ```
 
 ### 配置环境变量
@@ -175,12 +175,12 @@ cp apps/server/.env.example apps/server/.env
 
 ```bash
 # 同时启动所有应用 (并行模式)
-yarn dev
+pnpm dev
 
 # 或者分别启动各个应用
-yarn server:dev   # 启动后端服务器（本地示例端口: 3174）
-yarn web:dev      # 启动前端应用 (端口: 4174)
-yarn docs:dev     # 启动文档站点 (端口: 5173)
+pnpm server:dev   # 启动后端服务器（本地示例端口: 3174）
+pnpm web:dev      # 启动前端应用 (端口: 4174)
+pnpm docs:dev     # 启动文档站点 (端口: 5173)
 ```
 
 后端端口由 `apps/server/.env` 中的 `PORT` 控制；未配置时回退到 `3000`。
@@ -189,19 +189,19 @@ yarn docs:dev     # 启动文档站点 (端口: 5173)
 
 ```bash
 # 初始化数据库
-yarn workspace @my-first-nest/server db:init
+pnpm --filter @my-first-nest/server run db:init
 
 # 生成迁移文件
-yarn workspace @my-first-nest/server migration:generate <migration_name>
+pnpm --filter @my-first-nest/server run migration:generate <migration_name>
 
 # 执行迁移
-yarn workspace @my-first-nest/server db:migrate
+pnpm --filter @my-first-nest/server run db:migrate
 
 # 重置数据库（仅 development / test 环境，会清空数据、重新迁移并填充种子数据）
-yarn workspace @my-first-nest/server db:reset
+pnpm --filter @my-first-nest/server run db:reset
 
 # 填充种子数据
-yarn workspace @my-first-nest/server db:seed
+pnpm --filter @my-first-nest/server run db:seed
 ```
 
 迁移目录只保留当前结构所需的版本，不保留被后续版本替代的中间产物。`db:reset` 会按迁移链重建结构，再填充种子数据。
@@ -210,21 +210,21 @@ yarn workspace @my-first-nest/server db:seed
 
 ```bash
 # 构建所有应用
-yarn build
+pnpm build
 
 # 或者分别构建
-yarn server:build
-yarn web:build
-yarn docs:build
+pnpm server:build
+pnpm web:build
+pnpm docs:build
 ```
 
 ### 其他常用命令
 
 ```bash
-yarn lint         # 运行所有应用的代码检查
-yarn format       # 格式化所有代码
-yarn test         # 运行所有测试
-yarn clean        # 清理所有构建产物
+pnpm lint         # 运行所有应用的代码检查
+pnpm format       # 格式化所有代码
+pnpm test         # 含服务端 E2E，会清空测试表，请使用独立的测试数据库和 Redis
+pnpm clean        # 清理构建产物和工作区依赖
 ```
 
 ## Docker

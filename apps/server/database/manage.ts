@@ -6,7 +6,7 @@ import seed from './seeds';
 /**
  * 迁移文件只保留当前结构所需的版本，不保留被后续版本替代的中间产物。
  * 重置数据库时按迁移链重建结构。
- * 新增结构变更使用：yarn migration:generate <migration_name>
+ * 新增结构变更使用：pnpm --filter @my-first-nest/server run migration:generate <migration_name>
  */
 const runMigrations = async (dataSource: DataSource) => {
   console.log('正在运行迁移...');

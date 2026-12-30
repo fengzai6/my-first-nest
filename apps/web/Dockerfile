@@ -9,17 +9,16 @@ WORKDIR /app
 # 依赖安装阶段
 # ===========================================
 FROM base AS deps
-COPY package.json yarn.lock .yarnrc.yml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/
-RUN yarn workspaces focus @my-first-nest/web
+RUN pnpm install --frozen-lockfile
 
 # ===========================================
 # 构建阶段
 # ===========================================
 FROM deps AS builder
 COPY apps/web ./apps/web
-WORKDIR /app/apps/web
-RUN yarn build
+RUN pnpm web:build
 
 # ===========================================
 # 运行阶段 (Nginx)

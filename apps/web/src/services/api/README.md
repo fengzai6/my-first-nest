@@ -28,4 +28,4 @@
 
 跨页收到变更或清空通知时重新读取当前存储，不直接采用可能迟到的事件值。请求、续期和资料写回前也核对登录 ID。不匹配时只清空本页内存，不载入另一页账号，也不回写空状态。自动失效只清理仍匹配原登录 ID 和原凭据的存储。各页不串行化 Cookie 轮换。
 
-运行 `yarn workspace @my-first-nest/web test new-http.integration.test.ts session-boundaries.integration.test.ts` 验证并发恢复、写请求、SSE 游标和跨页隔离。后者保留真实续期逻辑，在 Axios 适配器处模拟响应，用可控时钟和 Socket.IO 握手回调验证重连。
+运行 `pnpm --filter @my-first-nest/web run test new-http.integration.test.ts session-boundaries.integration.test.ts` 验证并发恢复、写请求、SSE 游标和跨页隔离。后者保留真实续期逻辑，在 Axios 适配器处模拟响应，用可控时钟和 Socket.IO 握手回调验证重连。

@@ -1,0 +1,11 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+minimumReleaseAge: 1440
+
+allowBuilds:
+  '@scarf/scarf': false
+  '@swc/core': true
+  argon2: true
+  msgpackr-extract: true

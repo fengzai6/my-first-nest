@@ -192,7 +192,7 @@ for (const socket of sockets) {
 多实例需要使用 Redis Adapter：
 
 ```bash
-npm install @socket.io/redis-adapter
+pnpm --filter @my-first-nest/server add @socket.io/redis-adapter
 ```
 
 ```typescript
