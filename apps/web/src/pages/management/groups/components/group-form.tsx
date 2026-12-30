@@ -8,7 +8,6 @@ import { Button, Form, Input, Select, Switch } from "antd";
 import { useEffect } from "react";
 
 const { TextArea } = Input;
-const { Option } = Select;
 
 interface IGroupFormProps {
   group?: IGroup | null;
@@ -167,21 +166,14 @@ export const GroupForm = ({
                   : "选择父群组"
               }
               allowClear
-              showSearch
-              filterOption={(input, option) => {
-                const label = option?.label || option?.children;
-                return (
-                  String(label)?.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                );
-              }}
-            >
-              {getAvailableParentGroups().map((g) => (
-                <Option key={g.id} value={g.id}>
-                  {g.name}
-                  {g.isOrganization && " (组织)"}
-                </Option>
-              ))}
-            </Select>
+              showSearch={{ optionFilterProp: "label" }}
+              options={getAvailableParentGroups().map((parent) => ({
+                value: parent.id,
+                label: parent.isOrganization
+                  ? `${parent.name} (组织)`
+                  : parent.name,
+              }))}
+            />
           </Form.Item>
         )}
       </Form.Item>

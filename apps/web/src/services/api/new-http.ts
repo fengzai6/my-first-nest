@@ -42,7 +42,7 @@ const createClient = ({
     return config;
   });
 
-  const subscribe = http.sse;
+  const subscribe = http.sse.bind(http);
   http.sse = (url, options) =>
     subscribe(url, {
       ...options,

@@ -8,6 +8,8 @@ import type { IRole } from "@/services/types/role";
 const { TextArea } = Input;
 const { Title } = Typography;
 
+type RoleFormValues = Omit<ICreateRoleDto, "permissions">;
+
 interface IRoleFormProps {
   role?: IRole | null;
   permissions: IPermission[];
@@ -23,30 +25,13 @@ export const RoleForm: React.FC<IRoleFormProps> = ({
   onCancel,
   loading,
 }) => {
-  const [form] = Form.useForm();
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
     () => role?.permissions.map((permission) => permission.code) ?? [],
   );
 
-  const handleSubmit = () => {
-    form.validateFields().then((values) => {
-      const submitData = {
-        name: values.name,
-        description: values.description,
-        permissions: selectedPermissions,
-      };
-
-      if (!role) {
-        // 创建角色时需要code
-        (submitData as ICreateRoleDto).code = values.code;
-      }
-
-      onSubmit(submitData);
-    });
-  };
-
-  const handlePermissionChange = (checkedValues: any[]) => {
-    setSelectedPermissions(checkedValues);
+  const handleSubmit = ({ name, code, description }: RoleFormValues) => {
+    const data = { name, description, permissions: selectedPermissions };
+    onSubmit(role ? data : { ...data, code });
   };
 
   const handleSelectAll = () => {
@@ -59,8 +44,7 @@ export const RoleForm: React.FC<IRoleFormProps> = ({
 
   return (
     <div className="py-4">
-      <Form
-        form={form}
+      <Form<RoleFormValues>
         initialValues={role ?? undefined}
         layout="vertical"
         onFinish={handleSubmit}
@@ -135,9 +119,9 @@ export const RoleForm: React.FC<IRoleFormProps> = ({
               </Space>
             </div>
 
-            <Checkbox.Group
+            <Checkbox.Group<string>
               value={selectedPermissions}
-              onChange={handlePermissionChange}
+              onChange={setSelectedPermissions}
               className="w-full"
             >
               <div className="grid max-h-60 grid-cols-1 gap-2 overflow-y-auto md:grid-cols-2">
