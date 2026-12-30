@@ -17,13 +17,13 @@ my-first-nest/
 
 ## 技术栈
 
-| 层级 | 技术 |
-|------|------|
-| 包管理 | Node.js 24 LTS, pnpm 12 Workspaces |
-| 后端 | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO |
-| 前端 | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
-| 文档 | VitePress |
-| 代码质量 | Oxlint、Oxfmt、TypeScript |
+| 层级     | 技术                                                                 |
+| -------- | -------------------------------------------------------------------- |
+| 包管理   | Node.js 24 LTS, pnpm 12 Workspaces                                   |
+| 后端     | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO        |
+| 前端     | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
+| 文档     | VitePress                                                            |
+| 代码质量 | Oxlint、Oxfmt、TypeScript                                            |
 
 ## 开发命令
 

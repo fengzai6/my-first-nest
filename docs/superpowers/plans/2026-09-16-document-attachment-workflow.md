@@ -103,20 +103,20 @@
 创建 `documents.permission.ts`：
 
 ```ts
-import { CreatePermissionDto } from '@/modules/permissions/dto/create-permission.dto';
+import { CreatePermissionDto } from "@/modules/permissions/dto/create-permission.dto";
 
 export const DocumentsPermissionCode = {
-  DOCUMENT_CREATE: 'document:create',
-  DOCUMENT_READ: 'document:read',
-  DOCUMENT_UPDATE: 'document:update',
-  DOCUMENT_DELETE: 'document:delete',
+  DOCUMENT_CREATE: "document:create",
+  DOCUMENT_READ: "document:read",
+  DOCUMENT_UPDATE: "document:update",
+  DOCUMENT_DELETE: "document:delete",
 } as const;
 
 export const DOCUMENTS_PERMISSIONS: CreatePermissionDto[] = [
-  { name: '创建资料文档', code: DocumentsPermissionCode.DOCUMENT_CREATE },
-  { name: '读取资料文档', code: DocumentsPermissionCode.DOCUMENT_READ },
-  { name: '更新资料文档', code: DocumentsPermissionCode.DOCUMENT_UPDATE },
-  { name: '删除资料文档', code: DocumentsPermissionCode.DOCUMENT_DELETE },
+  { name: "创建资料文档", code: DocumentsPermissionCode.DOCUMENT_CREATE },
+  { name: "读取资料文档", code: DocumentsPermissionCode.DOCUMENT_READ },
+  { name: "更新资料文档", code: DocumentsPermissionCode.DOCUMENT_UPDATE },
+  { name: "删除资料文档", code: DocumentsPermissionCode.DOCUMENT_DELETE },
 ];
 ```
 
@@ -124,8 +124,8 @@ export const DOCUMENTS_PERMISSIONS: CreatePermissionDto[] = [
 
 ```ts
 export const DOCUMENT_STATUS = {
-  DRAFT: 'draft',
-  PUBLISHED: 'published',
+  DRAFT: "draft",
+  PUBLISHED: "published",
 } as const;
 
 export type DocumentStatus =
@@ -135,25 +135,25 @@ export type DocumentStatus =
 创建 `Document`：
 
 ```ts
-@Entity('documents')
-@Index(['owner', 'deletedAt', 'createdAt'])
-@Index(['status', 'deletedAt', 'createdAt'])
+@Entity("documents")
+@Index(["owner", "deletedAt", "createdAt"])
+@Index(["status", "deletedAt", "createdAt"])
 export class Document extends BaseEntity {
   @Column({ length: 200 })
   title: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   content: string;
 
   @Column({
-    type: 'varchar',
+    type: "varchar",
     length: 16,
     default: DOCUMENT_STATUS.DRAFT,
   })
   status: DocumentStatus;
 
-  @ManyToOne(() => User, { nullable: false, onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'owner_id' })
+  @ManyToOne(() => User, { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "owner_id" })
   owner: User;
 }
 ```
@@ -162,8 +162,8 @@ export class Document extends BaseEntity {
 
 ```ts
 export const DocumentExceptionCode = {
-  NOT_FOUND: 'DOCUMENT_NOT_FOUND',
-  FORBIDDEN: 'DOCUMENT_FORBIDDEN',
+  NOT_FOUND: "DOCUMENT_NOT_FOUND",
+  FORBIDDEN: "DOCUMENT_FORBIDDEN",
 } as const;
 ```
 
@@ -286,8 +286,8 @@ countActiveByBusiness(
 
 ```ts
 export const ATTACHMENT_BIZ_TYPE = {
-  USER_AVATAR: 'user-avatar',
-  DOCUMENT: 'document',
+  USER_AVATAR: "user-avatar",
+  DOCUMENT: "document",
 } as const;
 ```
 
@@ -426,87 +426,85 @@ async countActiveByBusiness(
 在 `attachments.service.spec.ts` 增加以下测试：
 
 ```ts
-it('binds, keeps, and soft removes document attachments as one set', async () => {
+it("binds, keeps, and soft removes document attachments as one set", async () => {
   const { service, createManagerMock } = createService();
   const { manager, repository } = createManagerMock();
   const kept = createAttachment({
-    id: 'kept-id',
+    id: "kept-id",
     bizType: ATTACHMENT_BIZ_TYPE.DOCUMENT,
-    bizId: 'document-id',
+    bizId: "document-id",
   });
   const removed = createAttachment({
-    id: 'removed-id',
+    id: "removed-id",
     bizType: ATTACHMENT_BIZ_TYPE.DOCUMENT,
-    bizId: 'document-id',
+    bizId: "document-id",
   });
-  const added = createAttachment({ id: 'added-id' });
+  const added = createAttachment({ id: "added-id" });
 
   repository.find
     .mockResolvedValueOnce([kept, removed])
     .mockResolvedValueOnce([added]);
 
   await service.syncDocumentAttachments(
-    'document-id',
-    ['kept-id', 'added-id'],
-    manager,
+    "document-id",
+    ["kept-id", "added-id"],
+    manager
   );
 
   expect(added.bizType).toBe(ATTACHMENT_BIZ_TYPE.DOCUMENT);
-  expect(added.bizId).toBe('document-id');
+  expect(added.bizId).toBe("document-id");
   expect(repository.save).toHaveBeenCalledWith([added]);
   expect(repository.softRemove).toHaveBeenCalledWith([removed]);
 });
 
-it('rejects binding an attachment owned by another business object', async () => {
+it("rejects binding an attachment owned by another business object", async () => {
   const { service, createManagerMock } = createService();
   const { manager, repository } = createManagerMock();
 
-  repository.find
-    .mockResolvedValueOnce([])
-    .mockResolvedValueOnce([
-      createAttachment({
-        bizType: ATTACHMENT_BIZ_TYPE.USER_AVATAR,
-        bizId: 'user-id',
-      }),
-    ]);
+  repository.find.mockResolvedValueOnce([]).mockResolvedValueOnce([
+    createAttachment({
+      bizType: ATTACHMENT_BIZ_TYPE.USER_AVATAR,
+      bizId: "user-id",
+    }),
+  ]);
 
   await expect(
-    service.syncDocumentAttachments('document-id', ['attachment-id'], manager),
+    service.syncDocumentAttachments("document-id", ["attachment-id"], manager)
   ).rejects.toMatchObject({
     code: AttachmentExceptionCode.IN_USE,
   });
 });
 
-it('issues a document-scoped signed url without checking the uploader', async () => {
+it("issues a document-scoped signed url without checking the uploader", async () => {
   const { service, repository, createSignedUrl } = createService();
   repository.findOne.mockResolvedValue(
-    createAttachment({ uploadedBy: createUser({ id: 'uploader-id' }) }),
+    createAttachment({ uploadedBy: createUser({ id: "uploader-id" }) })
   );
 
   await expect(
-    service.createSignedUrlForUser('attachment-id', 'document-reader-id'),
+    service.createSignedUrlForUser("attachment-id", "document-reader-id")
   ).resolves.toMatchObject({
-    url: expect.stringContaining('/api/attachments/content/attachment-id'),
+    url: expect.stringContaining("/api/attachments/content/attachment-id"),
   });
   expect(createSignedUrl).toHaveBeenCalledWith(
-    'attachment-id',
-    'document-reader-id',
+    "attachment-id",
+    "document-reader-id"
   );
 });
 
-it('rejects generic deletion for any bound attachment', async () => {
+it("rejects generic deletion for any bound attachment", async () => {
   const { service, repository } = createService();
   const user = createUser();
   repository.findOne.mockResolvedValue(
     createAttachment({
       uploadedBy: user,
       bizType: ATTACHMENT_BIZ_TYPE.DOCUMENT,
-      bizId: 'document-id',
-    }),
+      bizId: "document-id",
+    })
   );
 
   await userContextStorage.run(user, async () => {
-    await expect(service.remove('attachment-id')).rejects.toMatchObject({
+    await expect(service.remove("attachment-id")).rejects.toMatchObject({
       code: AttachmentExceptionCode.IN_USE,
     });
   });
@@ -664,7 +662,7 @@ export class UpdateDocumentDto extends PartialType(CreateDocumentDto) {}
 创建 `documents.service.spec.ts`，覆盖：
 
 ```ts
-it('creates a document and binds attachments in one transaction', async () => {
+it("creates a document and binds attachments in one transaction", async () => {
   const { service, dataSource, documentsRepository, syncDocumentAttachments } =
     createService();
   const user = createUser();
@@ -674,51 +672,48 @@ it('creates a document and binds attachments in one transaction', async () => {
 
   await service.create(
     {
-      title: '学习记录',
-      content: '正文',
-      attachmentIds: ['attachment-id'],
+      title: "学习记录",
+      content: "正文",
+      attachmentIds: ["attachment-id"],
     },
-    user,
+    user
   );
 
   expect(dataSource.transaction).toHaveBeenCalledTimes(1);
   expect(syncDocumentAttachments).toHaveBeenCalledWith(
-    'document-id',
-    ['attachment-id'],
-    expect.anything(),
+    "document-id",
+    ["attachment-id"],
+    expect.anything()
   );
 });
 
-it('rejects another ordinary user before returning a document', async () => {
+it("rejects another ordinary user before returning a document", async () => {
   const { service, documentsRepository, rolesService } = createService();
-  const owner = createUser({ id: 'owner-id' });
-  const other = createUser({ id: 'other-id' });
-  documentsRepository.findOne.mockResolvedValue(
-    createDocument({ owner }),
-  );
+  const owner = createUser({ id: "owner-id" });
+  const other = createUser({ id: "other-id" });
+  documentsRepository.findOne.mockResolvedValue(createDocument({ owner }));
   rolesService.findByUser.mockResolvedValue([createRole(RoleCode.USER)]);
 
-  await expect(service.findOne('document-id', other)).rejects.toMatchObject({
+  await expect(service.findOne("document-id", other)).rejects.toMatchObject({
     code: DocumentExceptionCode.FORBIDDEN,
   });
 });
 
-it('soft removes the document and its attachments in one transaction', async () => {
-  const { service, documentsRepository, softRemoveByBusiness } = createService();
+it("soft removes the document and its attachments in one transaction", async () => {
+  const { service, documentsRepository, softRemoveByBusiness } =
+    createService();
   const owner = createUser();
-  documentsRepository.findOne.mockResolvedValue(
-    createDocument({ owner }),
-  );
+  documentsRepository.findOne.mockResolvedValue(createDocument({ owner }));
 
-  await service.remove('document-id', owner);
+  await service.remove("document-id", owner);
 
   expect(documentsRepository.softRemove).toHaveBeenCalledWith(
-    expect.objectContaining({ id: 'document-id' }),
+    expect.objectContaining({ id: "document-id" })
   );
   expect(softRemoveByBusiness).toHaveBeenCalledWith(
     ATTACHMENT_BIZ_TYPE.DOCUMENT,
-    'document-id',
-    expect.anything(),
+    "document-id",
+    expect.anything()
   );
 });
 ```
@@ -856,30 +851,30 @@ async remove(id: string, user: User): Promise<void> {
 
 ```ts
 const query = this.documentRepository
-  .createQueryBuilder('document')
-  .leftJoinAndSelect('document.owner', 'owner');
+  .createQueryBuilder("document")
+  .leftJoinAndSelect("document.owner", "owner");
 
 if (queryDto.status) {
-  query.andWhere('document.status = :status', { status: queryDto.status });
+  query.andWhere("document.status = :status", { status: queryDto.status });
 }
 if (queryDto.keyword) {
-  query.andWhere('document.title ILIKE :keyword', {
+  query.andWhere("document.title ILIKE :keyword", {
     keyword: `%${queryDto.keyword}%`,
   });
 }
 if (!(await this.isAdmin(user.id)) && !this.isSuperAdmin(user)) {
-  query.andWhere('owner.id = :userId', { userId: user.id });
+  query.andWhere("owner.id = :userId", { userId: user.id });
 }
 
 query
-  .orderBy('document.createdAt', 'DESC')
+  .orderBy("document.createdAt", "DESC")
   .skip((page - 1) * pageSize)
   .take(pageSize);
 
 const [documents, total] = await query.getManyAndCount();
 const counts = await this.attachmentsService.countActiveByBusiness(
   ATTACHMENT_BIZ_TYPE.DOCUMENT,
-  documents.map((document) => document.id),
+  documents.map((document) => document.id)
 );
 ```
 
@@ -951,63 +946,57 @@ Expected: PASS。确认测试断言附件查询发生在权限校验之后。
 Controller 路由：
 
 ```ts
-@ApiTags('Documents - 资料文档')
+@ApiTags("Documents - 资料文档")
 @ApiBearerAuth()
-@Controller('documents')
+@Controller("documents")
 export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
 
   @Post()
   @Permission(PermissionCode.DOCUMENT_CREATE)
-  create(
-    @Body() dto: CreateDocumentDto,
-    @UserInfo() user: User,
-  ) {
+  create(@Body() dto: CreateDocumentDto, @UserInfo() user: User) {
     return this.documentsService.create(dto, user);
   }
 
   @Get()
   @Permission(PermissionCode.DOCUMENT_READ)
-  findAll(
-    @Query() query: FindDocumentsDto,
-    @UserInfo() user: User,
-  ) {
+  findAll(@Query() query: FindDocumentsDto, @UserInfo() user: User) {
     return this.documentsService.findAll(query, user);
   }
 
-  @Get(':id')
+  @Get(":id")
   @Permission(PermissionCode.DOCUMENT_READ)
-  findOne(@Param('id') id: string, @UserInfo() user: User) {
+  findOne(@Param("id") id: string, @UserInfo() user: User) {
     return this.documentsService.findOne(id, user);
   }
 
-  @Patch(':id')
+  @Patch(":id")
   @Permission(PermissionCode.DOCUMENT_UPDATE)
   update(
-    @Param('id') id: string,
+    @Param("id") id: string,
     @Body() dto: UpdateDocumentDto,
-    @UserInfo() user: User,
+    @UserInfo() user: User
   ) {
     return this.documentsService.update(id, dto, user);
   }
 
-  @Delete(':id')
+  @Delete(":id")
   @Permission(PermissionCode.DOCUMENT_DELETE)
-  async remove(@Param('id') id: string, @UserInfo() user: User) {
+  async remove(@Param("id") id: string, @UserInfo() user: User) {
     await this.documentsService.remove(id, user);
   }
 
-  @Get(':documentId/attachments/:attachmentId/signed-url')
+  @Get(":documentId/attachments/:attachmentId/signed-url")
   @Permission(PermissionCode.DOCUMENT_READ)
   getAttachmentSignedUrl(
-    @Param('documentId') documentId: string,
-    @Param('attachmentId') attachmentId: string,
-    @UserInfo() user: User,
+    @Param("documentId") documentId: string,
+    @Param("attachmentId") attachmentId: string,
+    @UserInfo() user: User
   ) {
     return this.documentsService.createAttachmentSignedUrl(
       documentId,
       attachmentId,
-      user,
+      user
     );
   }
 }
@@ -1036,22 +1025,22 @@ export class DocumentsModule {}
 `documents.e2e-spec.ts` 至少覆盖：
 
 ```ts
-it('creates a document with an uploaded private attachment', async () => {
+it("creates a document with an uploaded private attachment", async () => {
   const upload = await request(helper.getHttpServer())
-    .post('/api/attachments')
-    .set('Authorization', `Bearer ${accessToken}`)
-    .attach('files', Buffer.from('image'), {
-      filename: 'image.png',
-      contentType: 'image/png',
+    .post("/api/attachments")
+    .set("Authorization", `Bearer ${accessToken}`)
+    .attach("files", Buffer.from("image"), {
+      filename: "image.png",
+      contentType: "image/png",
     })
     .expect(200);
 
   const created = await request(helper.getHttpServer())
-    .post('/api/documents')
-    .set('Authorization', `Bearer ${accessToken}`)
+    .post("/api/documents")
+    .set("Authorization", `Bearer ${accessToken}`)
     .send({
-      title: '附件闭环',
-      content: '测试正文',
+      title: "附件闭环",
+      content: "测试正文",
       attachmentIds: [upload.body[0].id],
     })
     .expect(200);
@@ -1059,40 +1048,38 @@ it('creates a document with an uploaded private attachment', async () => {
   expect(created.body.attachments).toHaveLength(1);
   expect(created.body.attachments[0]).toMatchObject({
     id: upload.body[0].id,
-    bizType: 'document',
+    bizType: "document",
     bizId: created.body.id,
   });
 });
 
-it('lets the document owner get a private attachment signed url', async () => {
+it("lets the document owner get a private attachment signed url", async () => {
   const response = await request(helper.getHttpServer())
     .get(`/api/documents/${documentId}/attachments/${attachmentId}/signed-url`)
-    .set('Authorization', `Bearer ${accessToken}`)
+    .set("Authorization", `Bearer ${accessToken}`)
     .expect(200);
 
-  expect(response.body.url).toContain('/api/attachments/content/');
+  expect(response.body.url).toContain("/api/attachments/content/");
   expect(response.body.expiresAt).toEqual(expect.any(Number));
 });
 
-it('rejects another ordinary user with 403', async () => {
+it("rejects another ordinary user with 403", async () => {
   await request(helper.getHttpServer())
     .get(`/api/documents/${documentId}`)
-    .set('Authorization', `Bearer ${otherAccessToken}`)
+    .set("Authorization", `Bearer ${otherAccessToken}`)
     .expect(403);
 });
 
-it('soft deletes the document and its attachment metadata', async () => {
+it("soft deletes the document and its attachment metadata", async () => {
   await request(helper.getHttpServer())
     .delete(`/api/documents/${documentId}`)
-    .set('Authorization', `Bearer ${accessToken}`)
+    .set("Authorization", `Bearer ${accessToken}`)
     .expect(200);
 
-  const attachment = await helper.dataSource
-    .getRepository(Attachment)
-    .findOne({
-      where: { id: attachmentId },
-      withDeleted: true,
-    });
+  const attachment = await helper.dataSource.getRepository(Attachment).findOne({
+    where: { id: attachmentId },
+    withDeleted: true,
+  });
 
   expect(attachment?.deletedAt).toBeInstanceOf(Date);
 });
@@ -1110,9 +1097,9 @@ it('soft deletes the document and its attachment metadata', async () => {
 
 ```ts
 const result = await helper.signupAndLogin({
-  username: 'document-user',
-  email: 'document@example.com',
-  password: 'password123',
+  username: "document-user",
+  email: "document@example.com",
+  password: "password123",
   roles: [RoleCode.USER],
 });
 accessToken = result.accessToken;
@@ -1151,8 +1138,8 @@ Expected: 全部 PASS。e2e 需要 PostgreSQL 和 Redis 已启动，并按项目
 
 ```ts
 export const DOCUMENT_STATUS = {
-  DRAFT: 'draft',
-  PUBLISHED: 'published',
+  DRAFT: "draft",
+  PUBLISHED: "published",
 } as const;
 
 export type DocumentStatus =
@@ -1191,12 +1178,12 @@ API 函数：
 
 ```ts
 export const CreateDocument = async (data: ICreateDocumentDto) => {
-  const response = await http.post<IDocument>('/documents', data);
+  const response = await http.post<IDocument>("/documents", data);
   return response.data;
 };
 
 export const GetDocuments = async (params?: IFindDocumentsQuery) => {
-  const response = await http.get<IDocumentsPage>('/documents', { params });
+  const response = await http.get<IDocumentsPage>("/documents", { params });
   return response.data;
 };
 
@@ -1205,10 +1192,7 @@ export const GetDocument = async (id: string) => {
   return response.data;
 };
 
-export const UpdateDocument = async (
-  id: string,
-  data: IUpdateDocumentDto,
-) => {
+export const UpdateDocument = async (id: string, data: IUpdateDocumentDto) => {
   const response = await http.patch<IDocument>(`/documents/${id}`, data);
   return response.data;
 };
@@ -1220,10 +1204,10 @@ export const DeleteDocument = async (id: string) => {
 
 export const GetDocumentAttachmentSignedUrl = async (
   documentId: string,
-  attachmentId: string,
+  attachmentId: string
 ) => {
   const response = await http.get<IAttachmentSignedUrl>(
-    `/documents/${documentId}/attachments/${attachmentId}/signed-url`,
+    `/documents/${documentId}/attachments/${attachmentId}/signed-url`
   );
   return response.data;
 };
@@ -1250,7 +1234,7 @@ requestSignedUrl(attachment.id)
     if (!cancelled) setPreviewUrl(url);
   })
   .catch(() => {
-    if (!cancelled) setPreviewUrl('');
+    if (!cancelled) setPreviewUrl("");
   })
   .finally(() => {
     if (!cancelled) setLoading(false);
@@ -1265,13 +1249,13 @@ const handleDelete = async (attachment: IAttachment) => {
     await DeleteAttachment(attachment.id);
   } catch (error) {
     message.error(
-      error instanceof Error ? error.message : '附件删除失败，请稍后重试',
+      error instanceof Error ? error.message : "附件删除失败，请稍后重试"
     );
     return;
   }
 
   const nextValue = valueRef.current.filter(
-    (item) => item.id !== attachment.id,
+    (item) => item.id !== attachment.id
   );
   valueRef.current = nextValue;
   onChange?.(nextValue);
@@ -1324,7 +1308,7 @@ Expected: PASS。
 
 ```ts
 interface IDocumentFormProps {
-  mode: 'create' | 'edit';
+  mode: "create" | "edit";
   document?: IDocument;
   loading?: boolean;
   onSubmit: (data: ICreateDocumentDto | IUpdateDocumentDto) => void;
@@ -1344,8 +1328,8 @@ interface IDocumentFormProps {
 ```ts
 const form = useForm<IDocumentFormValues>({
   defaultValues: {
-    title: document?.title ?? '',
-    content: document?.content ?? '',
+    title: document?.title ?? "",
+    content: document?.content ?? "",
     status: document?.status ?? DOCUMENT_STATUS.DRAFT,
     attachments: document?.attachments ?? [],
   },
@@ -1388,7 +1372,7 @@ onSubmit({
 `DocumentAttachments` 对每张私有图片调用：
 
 ```ts
-GetDocumentAttachmentSignedUrl(documentId, attachment.id)
+GetDocumentAttachmentSignedUrl(documentId, attachment.id);
 ```
 
 列表页使用 `DataTable`，列为：

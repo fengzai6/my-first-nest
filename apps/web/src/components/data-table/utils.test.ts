@@ -1,11 +1,7 @@
 import type { ColumnsType } from "antd/es/table";
 import { describe, expect, it } from "vitest";
 
-import {
-  clampPage,
-  getPaginatedDataSource,
-  sortDataSource,
-} from "./utils";
+import { clampPage, getPaginatedDataSource, sortDataSource } from "./utils";
 
 interface IRow {
   id: number;

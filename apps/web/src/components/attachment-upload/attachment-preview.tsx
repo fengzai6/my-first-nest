@@ -41,7 +41,10 @@ export const AttachmentPreview = ({
   );
 };
 
-const ImagePreview = ({ attachment, getSignedUrl }: IAttachmentPreviewProps) => {
+const ImagePreview = ({
+  attachment,
+  getSignedUrl,
+}: IAttachmentPreviewProps) => {
   const isPublic = attachment.visibility === ATTACHMENT_VISIBILITY.PUBLIC;
   const [signedUrl, setSignedUrl] = useState<string>();
   const previewUrl = isPublic ? attachment.url : signedUrl;

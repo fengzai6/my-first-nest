@@ -42,17 +42,17 @@
 
 ## 3. 核心决策
 
-| 决策 | 结论与理由 |
-| --- | --- |
-| 模块边界 | 使用独立 `attachments` 模块，其他模块只依赖附件服务，不直接操作附件仓储或存储实现 |
-| 默认可见性 | 普通附件默认私有；上传者或超级管理员可切换为公开 |
-| 业务绑定 | 通用 HTTP 接口不接收 `bizType`、`bizId`；业务模块完成权限校验后调用服务绑定 |
-| 私有访问方式 | 使用短时签名 URL，不依赖 Cookie、Blob 或受保护图片接口 |
-| 未来存储兼容 | 本地 HMAC 签名 URL 与未来 OSS 签名 URL 保持相同消费方式，前端只保存 URL 并交给 `<img>` |
-| 头像关联 | 通过 `bizType = user-avatar`、`bizId = userId` 关联，不新增用户表附件字段 |
-| 头像可见性 | 头像附件强制公开，`users.avatar` 保存其公开 URL |
-| 删除策略 | 附件元数据软删除，物理文件保留给后续清理任务 |
-| 查询策略 | 不提供通用附件 HTTP 查询接口；业务模块完成自身权限校验后，通过 `AttachmentsService.findByBusiness()` 查询 |
+| 决策         | 结论与理由                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| 模块边界     | 使用独立 `attachments` 模块，其他模块只依赖附件服务，不直接操作附件仓储或存储实现                         |
+| 默认可见性   | 普通附件默认私有；上传者或超级管理员可切换为公开                                                          |
+| 业务绑定     | 通用 HTTP 接口不接收 `bizType`、`bizId`；业务模块完成权限校验后调用服务绑定                               |
+| 私有访问方式 | 使用短时签名 URL，不依赖 Cookie、Blob 或受保护图片接口                                                    |
+| 未来存储兼容 | 本地 HMAC 签名 URL 与未来 OSS 签名 URL 保持相同消费方式，前端只保存 URL 并交给 `<img>`                    |
+| 头像关联     | 通过 `bizType = user-avatar`、`bizId = userId` 关联，不新增用户表附件字段                                 |
+| 头像可见性   | 头像附件强制公开，`users.avatar` 保存其公开 URL                                                           |
+| 删除策略     | 附件元数据软删除，物理文件保留给后续清理任务                                                              |
+| 查询策略     | 不提供通用附件 HTTP 查询接口；业务模块完成自身权限校验后，通过 `AttachmentsService.findByBusiness()` 查询 |
 
 ## 4. 模块架构
 
@@ -82,14 +82,14 @@ apps/server/src/modules/attachments/
 
 ### 4.2 职责划分
 
-| 组件 | 职责 |
-| --- | --- |
-| `AttachmentsController` | HTTP 路由、文件拦截器、响应头处理 |
-| `AttachmentsService` | 附件校验、权限、元数据持久化、头像绑定 |
-| `AttachmentSignatureService` | 签名 URL 的生成和校验 |
-| `IAttachmentStorage` | 文件保存、读取、删除的存储抽象 |
-| `LocalAttachmentStorageService` | 本地磁盘实现与路径安全校验 |
-| `Attachment` | 附件元数据、可见性、业务关联和上传人 |
+| 组件                            | 职责                                   |
+| ------------------------------- | -------------------------------------- |
+| `AttachmentsController`         | HTTP 路由、文件拦截器、响应头处理      |
+| `AttachmentsService`            | 附件校验、权限、元数据持久化、头像绑定 |
+| `AttachmentSignatureService`    | 签名 URL 的生成和校验                  |
+| `IAttachmentStorage`            | 文件保存、读取、删除的存储抽象         |
+| `LocalAttachmentStorageService` | 本地磁盘实现与路径安全校验             |
+| `Attachment`                    | 附件元数据、可见性、业务关联和上传人   |
 
 ### 4.3 访问流程
 
@@ -115,18 +115,18 @@ GET /api/attachments/content/:id?expiresAt=...&userId=...&signature=...
 
 继承项目 `BaseEntity`，包含雪花 ID、创建时间、更新时间和软删除时间。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `id` | bigint PK | 附件 ID |
-| `originalName` | varchar(255) | 用户上传时的原始文件名 |
-| `storageKey` | varchar(500), unique | 存储驱动中的文件 key，不返回给客户端 |
-| `mimeType` | varchar(127) | 文件 MIME 类型 |
-| `size` | integer | 文件大小，单位字节 |
-| `visibility` | varchar(16) | `private` 或 `public`，默认 `private` |
-| `storageProvider` | varchar(32) | 当前为 `local` |
-| `bizType` | varchar(64), nullable | 业务类型 |
-| `bizId` | bigint, nullable | 业务记录 ID |
-| `uploadedBy` | many-to-one User | 上传人，删除用户时限制删除 |
+| 字段              | 类型                  | 说明                                  |
+| ----------------- | --------------------- | ------------------------------------- |
+| `id`              | bigint PK             | 附件 ID                               |
+| `originalName`    | varchar(255)          | 用户上传时的原始文件名                |
+| `storageKey`      | varchar(500), unique  | 存储驱动中的文件 key，不返回给客户端  |
+| `mimeType`        | varchar(127)          | 文件 MIME 类型                        |
+| `size`            | integer               | 文件大小，单位字节                    |
+| `visibility`      | varchar(16)           | `private` 或 `public`，默认 `private` |
+| `storageProvider` | varchar(32)           | 当前为 `local`                        |
+| `bizType`         | varchar(64), nullable | 业务类型                              |
+| `bizId`           | bigint, nullable      | 业务记录 ID                           |
+| `uploadedBy`      | many-to-one User      | 上传人，删除用户时限制删除            |
 
 ### 5.2 查询索引
 
@@ -181,16 +181,16 @@ Multer 使用临时磁盘存储，`save()` 接收临时文件并将其迁移到�
 
 ## 7. 权限与访问规则
 
-| 操作 | 鉴权要求 | 权限规则 |
-| --- | --- | --- |
-| 上传附件 | 登录 | 任意登录用户可上传 |
-| 按业务查询 | 由业务模块鉴权 | 业务模块完成业务对象权限校验后调用服务，必须提供 `bizType` 和 `bizId` |
-| 读取公开内容 | 无需登录 | 仅允许 `public` 附件 |
-| 获取签名 URL | 登录 | 仅上传者或超级管理员 |
-| 读取私有内容 | 签名校验 | 签名有效且未过期 |
-| 更新附件 | 登录 | 仅上传者或超级管理员 |
-| 删除附件 | 登录 | 仅上传者或超级管理员 |
-| 绑定头像 | 登录 | 用户本人或超级管理员；普通操作者只能绑定自己上传的附件，超级管理员可绑定任意附件 |
+| 操作         | 鉴权要求       | 权限规则                                                                         |
+| ------------ | -------------- | -------------------------------------------------------------------------------- |
+| 上传附件     | 登录           | 任意登录用户可上传                                                               |
+| 按业务查询   | 由业务模块鉴权 | 业务模块完成业务对象权限校验后调用服务，必须提供 `bizType` 和 `bizId`            |
+| 读取公开内容 | 无需登录       | 仅允许 `public` 附件                                                             |
+| 获取签名 URL | 登录           | 仅上传者或超级管理员                                                             |
+| 读取私有内容 | 签名校验       | 签名有效且未过期                                                                 |
+| 更新附件     | 登录           | 仅上传者或超级管理员                                                             |
+| 删除附件     | 登录           | 仅上传者或超级管理员                                                             |
+| 绑定头像     | 登录           | 用户本人或超级管理员；普通操作者只能绑定自己上传的附件，超级管理员可绑定任意附件 |
 
 签名 URL 的授权发生在签发阶段。内容读取阶段不要求登录，只校验 HMAC 签名和过期时间；签名中的 `userId` 仅用于标识签发对象，不在内容读取阶段再次比对当前用户。因此上传者和超级管理员获得的签名 URL 使用同一匿名读取流程。
 
@@ -364,12 +364,12 @@ AttachmentsService.findByBusiness(bizType: string, bizId: string): Promise<IAtta
 
 ## 12. 配置
 
-| 配置项 | 环境变量 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `upload.dir` | `UPLOAD_DIR` | `uploads` | 本地存储根目录 |
-| `upload.urlPrefix` | `UPLOAD_URL_PREFIX` | `/api/attachments/content` | 内容访问前缀 |
-| `upload.signedUrlExpiresIn` | `UPLOAD_SIGNED_URL_EXPIRES_IN` | `300` | 签名有效期，单位秒 |
-| `upload.secret` | `UPLOAD_SIGNATURE_SECRET` | 无 | 必填签名密钥，缺失时启动失败 |
+| 配置项                      | 环境变量                       | 默认值                     | 说明                         |
+| --------------------------- | ------------------------------ | -------------------------- | ---------------------------- |
+| `upload.dir`                | `UPLOAD_DIR`                   | `uploads`                  | 本地存储根目录               |
+| `upload.urlPrefix`          | `UPLOAD_URL_PREFIX`            | `/api/attachments/content` | 内容访问前缀                 |
+| `upload.signedUrlExpiresIn` | `UPLOAD_SIGNED_URL_EXPIRES_IN` | `300`                      | 签名有效期，单位秒           |
+| `upload.secret`             | `UPLOAD_SIGNATURE_SECRET`      | 无                         | 必填签名密钥，缺失时启动失败 |
 
 签名 URL 的 payload 为：
 
@@ -381,15 +381,15 @@ attachmentId.userId.expiresAt
 
 ## 13. 错误处理
 
-| 错误码 | HTTP 状态 | 说明 |
-| --- | --- | --- |
-| `ATTACHMENT_FILE_REQUIRED` | 400 | 未选择文件 |
-| `ATTACHMENT_FILE_TOO_LARGE` | 413 | 文件超过限制 |
-| `ATTACHMENT_MIME_TYPE_NOT_ALLOWED` | 400 | MIME 不在允许列表 |
-| `ATTACHMENT_NOT_FOUND` | 404 | 附件或物理文件不存在 |
-| `ATTACHMENT_FORBIDDEN` | 403 | 当前用户无权操作附件 |
-| `ATTACHMENT_INVALID_SIGNATURE` | 403 | 签名无效或已过期 |
-| `ATTACHMENT_IN_USE` | 409 | 已绑定头像的附件不能通过通用更新或删除接口操作 |
+| 错误码                             | HTTP 状态 | 说明                                           |
+| ---------------------------------- | --------- | ---------------------------------------------- |
+| `ATTACHMENT_FILE_REQUIRED`         | 400       | 未选择文件                                     |
+| `ATTACHMENT_FILE_TOO_LARGE`        | 413       | 文件超过限制                                   |
+| `ATTACHMENT_MIME_TYPE_NOT_ALLOWED` | 400       | MIME 不在允许列表                              |
+| `ATTACHMENT_NOT_FOUND`             | 404       | 附件或物理文件不存在                           |
+| `ATTACHMENT_FORBIDDEN`             | 403       | 当前用户无权操作附件                           |
+| `ATTACHMENT_INVALID_SIGNATURE`     | 403       | 签名无效或已过期                               |
+| `ATTACHMENT_IN_USE`                | 409       | 已绑定头像的附件不能通过通用更新或删除接口操作 |
 
 ## 14. 部署影响
 

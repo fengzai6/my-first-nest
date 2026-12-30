@@ -1,6 +1,14 @@
 import { LogLevelTag } from "@/components/log/log-level-tag";
 import type { ILogRecord } from "@/services/types/log";
-import { Alert, Button, Descriptions, Drawer, Space, Spin, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Descriptions,
+  Drawer,
+  Space,
+  Spin,
+  Typography,
+} from "antd";
 
 const { Paragraph, Text } = Typography;
 
@@ -60,18 +68,14 @@ export const LogDetailDrawer = ({
       {!loading && !error && log && (
         <Space direction="vertical" size="large" className="w-full">
           <Descriptions size="small" bordered column={1}>
-            <Descriptions.Item label="日志 ID">
-              {log.id}
-            </Descriptions.Item>
+            <Descriptions.Item label="日志 ID">{log.id}</Descriptions.Item>
             <Descriptions.Item label="时间">
               {formatDateTime(log.timestamp)}
             </Descriptions.Item>
             <Descriptions.Item label="级别">
               <LogLevelTag level={log.level} />
             </Descriptions.Item>
-            <Descriptions.Item label="类别">
-              {log.category}
-            </Descriptions.Item>
+            <Descriptions.Item label="类别">{log.category}</Descriptions.Item>
             <Descriptions.Item label="请求 ID">
               {renderText(log.requestId)}
             </Descriptions.Item>
@@ -101,11 +105,8 @@ export const LogDetailDrawer = ({
 
           <div>
             <Text strong>context</Text>
-            <Paragraph
-              className="mt-2 rounded bg-gray-50 p-3 text-xs"
-              copyable
-            >
-              <pre className="m-0 whitespace-pre-wrap break-words">
+            <Paragraph className="mt-2 rounded bg-gray-50 p-3 text-xs" copyable>
+              <pre className="m-0 break-words whitespace-pre-wrap">
                 {formatJson(log.context)}
               </pre>
             </Paragraph>
@@ -113,11 +114,8 @@ export const LogDetailDrawer = ({
 
           <div>
             <Text strong>stack</Text>
-            <Paragraph
-              className="mt-2 rounded bg-gray-50 p-3 text-xs"
-              copyable
-            >
-              <pre className="m-0 whitespace-pre-wrap break-words">
+            <Paragraph className="mt-2 rounded bg-gray-50 p-3 text-xs" copyable>
+              <pre className="m-0 break-words whitespace-pre-wrap">
                 {log.stack || "-"}
               </pre>
             </Paragraph>

@@ -107,8 +107,7 @@ describe("downloadAttachment", () => {
       new Response(new Blob(["content"]), {
         status: 200,
         headers: {
-          "Content-Disposition":
-            "attachment; filename*=UTF-8''%E0%A4%A",
+          "Content-Disposition": "attachment; filename*=UTF-8''%E0%A4%A",
         },
       }),
     );

@@ -43,4 +43,3 @@ POST /api/background-tasks/cleanup-expired-refresh-tokens
 ```http
 GET /api/jobs/:id
 ```
-

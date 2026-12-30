@@ -26,19 +26,19 @@ Client                          Server
 
 ### Namespace vs Room
 
-| 概念 | 作用 | 类比 |
-|------|------|------|
-| **Namespace** | 逻辑分区，隔离不同功能模块 | HTTP 的路由前缀 `/api`、`/admin` |
-| **Room** | 命名频道，客户端可动态加入/离开 | 聊天室、话题订阅 |
+| 概念          | 作用                            | 类比                             |
+| ------------- | ------------------------------- | -------------------------------- |
+| **Namespace** | 逻辑分区，隔离不同功能模块      | HTTP 的路由前缀 `/api`、`/admin` |
+| **Room**      | 命名频道，客户端可动态加入/离开 | 聊天室、话题订阅                 |
 
 ```typescript
 // Namespace：连接时指定
-io('/chat')  // 客户端连接到 /chat 命名空间
+io('/chat'); // 客户端连接到 /chat 命名空间
 
 // Room：运行时动态操作
-client.join('room-1')    // 加入房间
-client.leave('room-1')   // 离开房间
-client.to('room-1').emit('msg', data)  // 发送给房间内所有人（除自己）
+client.join('room-1'); // 加入房间
+client.leave('room-1'); // 离开房间
+client.to('room-1').emit('msg', data); // 发送给房间内所有人（除自己）
 ```
 
 ---
@@ -211,6 +211,7 @@ io.adapter(createAdapter(pubClient, subClient));
 ### Q: 为什么 `handleConnection` 中验证了 token，`@SubscribeMessage` 中还要 Guard？
 
 A: `@UseGuards` 对 `handleConnection` 不生效。两者是独立的认证路径：
+
 - `handleConnection`：连接建立时的认证（手动验证）
 - `@SubscribeMessage`：每条消息的认证（Guard 自动验证）
 

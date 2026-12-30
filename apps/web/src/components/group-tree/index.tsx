@@ -32,7 +32,9 @@ const buildTreeData = (
             {group.members?.length || 0} 人
           </Tag>
         </div>
-        {renderExtra ? <div className="shrink-0">{renderExtra(group)}</div> : null}
+        {renderExtra ? (
+          <div className="shrink-0">{renderExtra(group)}</div>
+        ) : null}
       </div>
     ),
     children:

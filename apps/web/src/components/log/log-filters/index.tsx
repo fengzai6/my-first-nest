@@ -1,8 +1,4 @@
-import {
-  LOG_CATEGORY,
-  LOG_LEVEL,
-  type LogLevel,
-} from "@/services/types/log";
+import { LOG_CATEGORY, LOG_LEVEL, type LogLevel } from "@/services/types/log";
 import { Button, DatePicker, Input, Select, Space } from "antd";
 
 const { RangePicker } = DatePicker;

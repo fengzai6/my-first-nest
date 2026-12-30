@@ -112,8 +112,8 @@
 
 ```ts
 export const ATTACHMENT_VISIBILITY = {
-  PRIVATE: 'private',
-  PUBLIC: 'public',
+  PRIVATE: "private",
+  PUBLIC: "public",
 } as const;
 
 export type AttachmentVisibility =
@@ -328,7 +328,7 @@ class AttachmentSignatureService {
     attachmentId: string,
     userId: string,
     expiresAt: number,
-    signature: string,
+    signature: string
   ): boolean;
 }
 ```
@@ -435,13 +435,13 @@ Expected: FAIL，提示模块不存在。
 
 ```ts
 export const AttachmentExceptionCode = {
-  FILE_REQUIRED: 'ATTACHMENT_FILE_REQUIRED',
-  FILE_TOO_LARGE: 'ATTACHMENT_FILE_TOO_LARGE',
-  MIME_TYPE_NOT_ALLOWED: 'ATTACHMENT_MIME_TYPE_NOT_ALLOWED',
-  NOT_FOUND: 'ATTACHMENT_NOT_FOUND',
-  FORBIDDEN: 'ATTACHMENT_FORBIDDEN',
-  INVALID_SIGNATURE: 'ATTACHMENT_INVALID_SIGNATURE',
-  IN_USE: 'ATTACHMENT_IN_USE',
+  FILE_REQUIRED: "ATTACHMENT_FILE_REQUIRED",
+  FILE_TOO_LARGE: "ATTACHMENT_FILE_TOO_LARGE",
+  MIME_TYPE_NOT_ALLOWED: "ATTACHMENT_MIME_TYPE_NOT_ALLOWED",
+  NOT_FOUND: "ATTACHMENT_NOT_FOUND",
+  FORBIDDEN: "ATTACHMENT_FORBIDDEN",
+  INVALID_SIGNATURE: "ATTACHMENT_INVALID_SIGNATURE",
+  IN_USE: "ATTACHMENT_IN_USE",
 } as const;
 ```
 
@@ -517,10 +517,10 @@ Controller 使用 `@UploadedFiles()` 接收文件数组，POST 请求成功返�
 文件响应手动设置：
 
 ```ts
-res.setHeader('Content-Type', attachment.mimeType);
+res.setHeader("Content-Type", attachment.mimeType);
 res.setHeader(
-  'Content-Disposition',
-  `inline; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`,
+  "Content-Disposition",
+  `inline; filename*=UTF-8''${encodeURIComponent(attachment.originalName)}`
 );
 ```
 
@@ -886,4 +886,5 @@ Expected: PASS。
 **Placeholder scan:** 未使用 TBD、TODO 或未定义接口占位。
 
 **Type consistency:** 统一使用 `AttachmentVisibility`、`IAttachmentStorage`、`AttachmentSignatureService`、`IAttachment`、`UploadAttachment()`、`findByBusiness()`、`bindUserAvatar()` 和 `bizType = user-avatar`。
+
 - 通用 HTTP 接口仅允许更新未绑定附件的 `visibility`。

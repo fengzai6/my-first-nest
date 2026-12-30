@@ -1,9 +1,6 @@
 import { JobStatusTag } from "@/components/jobs/job-status-tag";
 import { DataTable } from "@/components/data-table";
-import {
-  JOB_CANCELLABLE_STATUSES,
-  type IJobRun,
-} from "@/services/types/job";
+import { JOB_CANCELLABLE_STATUSES, type IJobRun } from "@/services/types/job";
 import { EyeOutlined, StopOutlined } from "@ant-design/icons";
 import { Button, Popconfirm, Progress, Space, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -67,7 +64,9 @@ export const JobListTable = ({
       dataIndex: "progress",
       key: "progress",
       width: 180,
-      render: (progress: number) => <Progress percent={progress} size="small" />,
+      render: (progress: number) => (
+        <Progress percent={progress} size="small" />
+      ),
     },
     {
       title: "触发",

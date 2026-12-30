@@ -117,32 +117,32 @@ export interface IAttachmentStorage {
 在 `env.validation.spec.ts` 增加：
 
 ```ts
-it('rejects an attachment cleanup batch size above 1000', () => {
+it("rejects an attachment cleanup batch size above 1000", () => {
   const result = validationSchema.validate({
-    DEFAULT_ADMIN_USERNAME: 'admin',
-    DEFAULT_ADMIN_PASSWORD: 'password',
-    JWT_SECRET: 'secret',
-    DATABASE_HOST: 'localhost',
+    DEFAULT_ADMIN_USERNAME: "admin",
+    DEFAULT_ADMIN_PASSWORD: "password",
+    JWT_SECRET: "secret",
+    DATABASE_HOST: "localhost",
     DATABASE_PORT: 5432,
-    DATABASE_USERNAME: 'postgres',
-    DATABASE_PASSWORD: 'postgres',
-    DATABASE_NAME: 'test',
+    DATABASE_USERNAME: "postgres",
+    DATABASE_PASSWORD: "postgres",
+    DATABASE_NAME: "test",
     ATTACHMENT_CLEANUP_BATCH_SIZE: 1001,
   });
 
   expect(result.error).toBeDefined();
 });
 
-it('uses attachment cleanup defaults', () => {
+it("uses attachment cleanup defaults", () => {
   const result = validationSchema.validate({
-    DEFAULT_ADMIN_USERNAME: 'admin',
-    DEFAULT_ADMIN_PASSWORD: 'password',
-    JWT_SECRET: 'secret',
-    DATABASE_HOST: 'localhost',
+    DEFAULT_ADMIN_USERNAME: "admin",
+    DEFAULT_ADMIN_PASSWORD: "password",
+    JWT_SECRET: "secret",
+    DATABASE_HOST: "localhost",
     DATABASE_PORT: 5432,
-    DATABASE_USERNAME: 'postgres',
-    DATABASE_PASSWORD: 'postgres',
-    DATABASE_NAME: 'test',
+    DATABASE_USERNAME: "postgres",
+    DATABASE_PASSWORD: "postgres",
+    DATABASE_NAME: "test",
   });
 
   expect(result.value.ATTACHMENT_CLEANUP_RETENTION_DAYS).toBe(7);
@@ -153,14 +153,14 @@ it('uses attachment cleanup defaults', () => {
 在 `local-attachment-storage.service.spec.ts` 增加：
 
 ```ts
-it('returns false when removing a missing file', async () => {
-  await expect(service.remove('2026/09/missing.png')).resolves.toBe(false);
+it("returns false when removing a missing file", async () => {
+  await expect(service.remove("2026/09/missing.png")).resolves.toBe(false);
 });
 
-it('returns true when removing an existing file', async () => {
-  const key = '2026/09/existing.txt';
+it("returns true when removing an existing file", async () => {
+  const key = "2026/09/existing.txt";
   const absolutePath = join(uploadDir, key);
-  await writeFile(absolutePath, 'content');
+  await writeFile(absolutePath, "content");
 
   await expect(service.remove(key)).resolves.toBe(true);
   await expect(stat(absolutePath)).rejects.toThrow();
@@ -251,19 +251,15 @@ async remove(key: string): Promise<boolean> {
 将 `Attachment` 的原有业务索引替换为两个显式命名索引：
 
 ```ts
-@Entity('attachments')
-@Index('IDX_attachments_cleanup_deleted', [
-  'deletedAt',
-  'createdAt',
-  'id',
+@Entity("attachments")
+@Index("IDX_attachments_cleanup_deleted", ["deletedAt", "createdAt", "id"])
+@Index("IDX_attachments_orphan_cleanup", [
+  "bizType",
+  "bizId",
+  "deletedAt",
+  "createdAt",
 ])
-@Index('IDX_attachments_orphan_cleanup', [
-  'bizType',
-  'bizId',
-  'deletedAt',
-  'createdAt',
-])
-@Index(['uploadedBy', 'visibility', 'deletedAt'])
+@Index(["uploadedBy", "visibility", "deletedAt"])
 export class Attachment extends BaseEntity {}
 ```
 
@@ -339,8 +335,7 @@ const CLEANUP_MAX_ROUNDS = 100;
 ```ts
 const currentTime = now ?? new Date();
 const cutoff = new Date(
-  currentTime.getTime() -
-    this.retentionDays * 24 * 60 * 60 * 1000,
+  currentTime.getTime() - this.retentionDays * 24 * 60 * 60 * 1000
 );
 ```
 
@@ -376,12 +371,12 @@ private async findDeletedCandidates(
 
 ```ts
 return this.attachmentRepository
-  .createQueryBuilder('attachment')
+  .createQueryBuilder("attachment")
   .withDeleted()
-  .where('attachment.deletedAt IS NOT NULL')
-  .andWhere('attachment.deletedAt <= :cutoff', { cutoff })
-  .orderBy('attachment.createdAt', 'ASC')
-  .addOrderBy('attachment.id', 'ASC')
+  .where("attachment.deletedAt IS NOT NULL")
+  .andWhere("attachment.deletedAt <= :cutoff", { cutoff })
+  .orderBy("attachment.createdAt", "ASC")
+  .addOrderBy("attachment.id", "ASC")
   .take(this.batchSize)
   .getMany();
 ```
@@ -390,13 +385,13 @@ return this.attachmentRepository
 
 ```ts
 return this.attachmentRepository
-  .createQueryBuilder('attachment')
-  .where('attachment.bizType IS NULL')
-  .andWhere('attachment.bizId IS NULL')
-  .andWhere('attachment.deletedAt IS NULL')
-  .andWhere('attachment.createdAt <= :cutoff', { cutoff })
-  .orderBy('attachment.createdAt', 'ASC')
-  .addOrderBy('attachment.id', 'ASC')
+  .createQueryBuilder("attachment")
+  .where("attachment.bizType IS NULL")
+  .andWhere("attachment.bizId IS NULL")
+  .andWhere("attachment.deletedAt IS NULL")
+  .andWhere("attachment.createdAt <= :cutoff", { cutoff })
+  .orderBy("attachment.createdAt", "ASC")
+  .addOrderBy("attachment.id", "ASC")
   .take(this.batchSize)
   .getMany();
 ```
@@ -437,12 +432,12 @@ private async cleanupAttachment(
 创建 `attachment-cleanup.service.spec.ts`，至少覆盖：
 
 ```ts
-it('deletes a soft-deleted attachment after the retention period', async () => {
+it("deletes a soft-deleted attachment after the retention period", async () => {
   const { service, storage, repository, queryBuilder } = createService();
   const attachment = createAttachment({
-    id: 'deleted-id',
-    storageKey: '2026/09/deleted.png',
-    deletedAt: new Date('2026-09-01T00:00:00.000Z'),
+    id: "deleted-id",
+    storageKey: "2026/09/deleted.png",
+    deletedAt: new Date("2026-09-01T00:00:00.000Z"),
   });
 
   queryBuilder.getMany
@@ -452,11 +447,11 @@ it('deletes a soft-deleted attachment after the retention period', async () => {
   repository.delete.mockResolvedValue({ affected: 1 });
 
   const result = await service.cleanupExpiredAttachments(
-    new Date('2026-09-16T03:00:00.000Z'),
+    new Date("2026-09-16T03:00:00.000Z")
   );
 
-  expect(storage.remove).toHaveBeenCalledWith('2026/09/deleted.png');
-  expect(repository.delete).toHaveBeenCalledWith('deleted-id');
+  expect(storage.remove).toHaveBeenCalledWith("2026/09/deleted.png");
+  expect(repository.delete).toHaveBeenCalledWith("deleted-id");
   expect(result).toEqual({
     deletedMetadataCount: 1,
     missingFileCount: 0,
@@ -466,7 +461,7 @@ it('deletes a soft-deleted attachment after the retention period', async () => {
   });
 });
 
-it('deletes metadata when the physical file is already missing', async () => {
+it("deletes metadata when the physical file is already missing", async () => {
   const { service, storage, repository, queryBuilder } = createService();
   queryBuilder.getMany
     .mockResolvedValueOnce([createAttachment()])
@@ -474,67 +469,66 @@ it('deletes metadata when the physical file is already missing', async () => {
   storage.remove.mockResolvedValue(false);
 
   const result = await service.cleanupExpiredAttachments(
-    new Date('2026-09-16T03:00:00.000Z'),
+    new Date("2026-09-16T03:00:00.000Z")
   );
 
-  expect(repository.delete).toHaveBeenCalledWith('attachment-id');
+  expect(repository.delete).toHaveBeenCalledWith("attachment-id");
   expect(result.missingFileCount).toBe(1);
   expect(result.deletedMetadataCount).toBe(1);
 });
 
-it('keeps metadata and continues when one attachment fails', async () => {
+it("keeps metadata and continues when one attachment fails", async () => {
   const { service, storage, repository, queryBuilder } = createService();
-  const failed = createAttachment({ id: 'failed-id' });
-  const success = createAttachment({ id: 'success-id' });
+  const failed = createAttachment({ id: "failed-id" });
+  const success = createAttachment({ id: "success-id" });
 
   queryBuilder.getMany
     .mockResolvedValueOnce([failed, success])
     .mockResolvedValueOnce([]);
   storage.remove
-    .mockRejectedValueOnce(new Error('disk unavailable'))
+    .mockRejectedValueOnce(new Error("disk unavailable"))
     .mockResolvedValueOnce(true);
 
   const result = await service.cleanupExpiredAttachments(
-    new Date('2026-09-16T03:00:00.000Z'),
+    new Date("2026-09-16T03:00:00.000Z")
   );
 
   expect(repository.delete).toHaveBeenCalledTimes(1);
-  expect(repository.delete).toHaveBeenCalledWith('success-id');
+  expect(repository.delete).toHaveBeenCalledWith("success-id");
   expect(result.failedCount).toBe(1);
   expect(result.deletedMetadataCount).toBe(1);
 });
 
-it('keeps querying until both candidate types return less than a full batch', async () => {
+it("keeps querying until both candidate types return less than a full batch", async () => {
   const { service, queryBuilder } = createService({ batchSize: 2 });
 
   queryBuilder.getMany
     .mockResolvedValueOnce([
-      createAttachment({ id: 'deleted-1' }),
-      createAttachment({ id: 'deleted-2' }),
+      createAttachment({ id: "deleted-1" }),
+      createAttachment({ id: "deleted-2" }),
     ])
     .mockResolvedValueOnce([])
-    .mockResolvedValueOnce([createAttachment({ id: 'deleted-3' })])
+    .mockResolvedValueOnce([createAttachment({ id: "deleted-3" })])
     .mockResolvedValueOnce([]);
 
   const result = await service.cleanupExpiredAttachments(
-    new Date('2026-09-16T03:00:00.000Z'),
+    new Date("2026-09-16T03:00:00.000Z")
   );
 
   expect(result.scannedCount).toBe(3);
   expect(queryBuilder.getMany).toHaveBeenCalledTimes(4);
 });
 
-it('sets reachedSafetyLimit when the safety round cap is reached', async () => {
+it("sets reachedSafetyLimit when the safety round cap is reached", async () => {
   const { service, queryBuilder } = createService({
     batchSize: 1,
     maxRounds: 2,
   });
 
-  queryBuilder.getMany
-    .mockResolvedValue([createAttachment()]);
+  queryBuilder.getMany.mockResolvedValue([createAttachment()]);
 
   const result = await service.cleanupExpiredAttachments(
-    new Date('2026-09-16T03:00:00.000Z'),
+    new Date("2026-09-16T03:00:00.000Z")
   );
 
   expect(result.reachedSafetyLimit).toBe(true);
@@ -576,14 +570,12 @@ const failedIds = new Set<string>();
 while (rounds < this.maxRounds) {
   rounds += 1;
 
-  const deletedCandidates = await this.findDeletedCandidates(
-    cutoff,
-    [...failedIds],
-  );
-  const orphanCandidates = await this.findOrphanCandidates(
-    cutoff,
-    [...failedIds],
-  );
+  const deletedCandidates = await this.findDeletedCandidates(cutoff, [
+    ...failedIds,
+  ]);
+  const orphanCandidates = await this.findOrphanCandidates(cutoff, [
+    ...failedIds,
+  ]);
 
   if (deletedCandidates.length === 0 && orphanCandidates.length === 0) {
     break;
@@ -644,7 +636,7 @@ protected readonly maxRounds = CLEANUP_MAX_ROUNDS;
 const service = new AttachmentCleanupService(
   repository as never,
   storage,
-  createConfigService({ cleanupRetentionDays: 7, cleanupBatchSize: batchSize }),
+  createConfigService({ cleanupRetentionDays: 7, cleanupBatchSize: batchSize })
 );
 ```
 
@@ -701,20 +693,21 @@ Handler：
 
 ```ts
 @Injectable()
-export class CleanupAttachmentsHandler
-  implements IJobHandler<Record<string, never>, ICleanupAttachmentsResult>
-{
+export class CleanupAttachmentsHandler implements IJobHandler<
+  Record<string, never>,
+  ICleanupAttachmentsResult
+> {
   readonly name = JOB_NAMES.CLEANUP_ATTACHMENTS;
 
   constructor(
     registry: JobRegistryService,
-    private readonly attachmentsService: AttachmentsService,
+    private readonly attachmentsService: AttachmentsService
   ) {
     registry.register(this);
   }
 
   async handle(
-    ctx: IJobContext<Record<string, never>>,
+    ctx: IJobContext<Record<string, never>>
   ): Promise<ICleanupAttachmentsResult> {
     await ctx.updateProgress(10);
     const result = await this.attachmentsService.cleanupExpiredAttachments();
@@ -767,7 +760,7 @@ cleanupAttachments(@UserInfo() user: User) {
 `cleanup-attachments.handler.spec.ts`：
 
 ```ts
-it('registers and delegates cleanup to AttachmentsService', async () => {
+it("registers and delegates cleanup to AttachmentsService", async () => {
   const register = vi.fn();
   const cleanupResult = {
     deletedMetadataCount: 2,
@@ -779,7 +772,7 @@ it('registers and delegates cleanup to AttachmentsService', async () => {
   const cleanupExpiredAttachments = vi.fn().mockResolvedValue(cleanupResult);
   const handler = new CleanupAttachmentsHandler(
     { register } as unknown as JobRegistryService,
-    { cleanupExpiredAttachments } as unknown as AttachmentsService,
+    { cleanupExpiredAttachments } as unknown as AttachmentsService
   );
 
   expect(register).toHaveBeenCalledWith(handler);
@@ -787,7 +780,7 @@ it('registers and delegates cleanup to AttachmentsService', async () => {
 
   const updateProgress = vi.fn().mockResolvedValue(undefined);
   const result = await handler.handle({
-    jobId: 'job-id',
+    jobId: "job-id",
     name: JOB_NAMES.CLEANUP_ATTACHMENTS,
     payload: {},
     attemptsMade: 1,
@@ -805,7 +798,7 @@ it('registers and delegates cleanup to AttachmentsService', async () => {
 在 `attachments.service.spec.ts` 的 `createService()` 中增加清理服务 mock，并增加：
 
 ```ts
-it('delegates attachment cleanup to the cleanup service', async () => {
+it("delegates attachment cleanup to the cleanup service", async () => {
   const { service, cleanupExpiredAttachments } = createService();
   const result = {
     deletedMetadataCount: 1,
@@ -895,22 +888,21 @@ Scheduler：
 export class CleanupAttachmentsScheduler {
   constructor(
     private readonly jobService: JobService,
-    private readonly logger: LoggerService,
+    private readonly logger: LoggerService
   ) {}
 
   @Cron(CronExpression.EVERY_DAY_AT_3AM)
   async handleCleanup() {
-    const hasActiveOrPending =
-      await this.jobService.hasActiveOrPending(
-        JOB_NAMES.CLEANUP_ATTACHMENTS,
-      );
+    const hasActiveOrPending = await this.jobService.hasActiveOrPending(
+      JOB_NAMES.CLEANUP_ATTACHMENTS
+    );
 
     if (hasActiveOrPending) {
-      this.logger.log('Attachment cleanup enqueue skipped', {
+      this.logger.log("Attachment cleanup enqueue skipped", {
         category: LOG_CATEGORY.SCHEDULED_TASK,
         context: {
           name: JOB_NAMES.CLEANUP_ATTACHMENTS,
-          reason: 'active-or-pending',
+          reason: "active-or-pending",
         },
       });
       return;
@@ -924,7 +916,7 @@ export class CleanupAttachmentsScheduler {
       triggerType: JOB_TRIGGER_TYPE.CRON,
     });
 
-    this.logger.log('Attachment cleanup enqueued', {
+    this.logger.log("Attachment cleanup enqueued", {
       category: LOG_CATEGORY.SCHEDULED_TASK,
       context: { jobId: job.id },
     });
@@ -937,15 +929,15 @@ export class CleanupAttachmentsScheduler {
 在 `job.service.spec.ts` 增加：
 
 ```ts
-it('reports whether a job name has an active or pending run', async () => {
+it("reports whether a job name has an active or pending run", async () => {
   const { service, records } = createService();
   records.hasActiveOrPending.mockResolvedValue(true);
 
   await expect(
-    service.hasActiveOrPending(JOB_NAMES.CLEANUP_ATTACHMENTS),
+    service.hasActiveOrPending(JOB_NAMES.CLEANUP_ATTACHMENTS)
   ).resolves.toBe(true);
   expect(records.hasActiveOrPending).toHaveBeenCalledWith(
-    JOB_NAMES.CLEANUP_ATTACHMENTS,
+    JOB_NAMES.CLEANUP_ATTACHMENTS
   );
 });
 ```
@@ -953,15 +945,15 @@ it('reports whether a job name has an active or pending run', async () => {
 创建 `cleanup-attachments.scheduler.spec.ts`：
 
 ```ts
-it('submits a cron cleanup job when no active or pending job exists', async () => {
+it("submits a cron cleanup job when no active or pending job exists", async () => {
   const jobService = {
     hasActiveOrPending: vi.fn().mockResolvedValue(false),
-    submit: vi.fn().mockResolvedValue({ id: 'job-id' }),
+    submit: vi.fn().mockResolvedValue({ id: "job-id" }),
   };
   const logger = { log: vi.fn() };
   const scheduler = new CleanupAttachmentsScheduler(
     jobService as unknown as JobService,
-    logger as never,
+    logger as never
   );
 
   await scheduler.handleCleanup();
@@ -975,7 +967,7 @@ it('submits a cron cleanup job when no active or pending job exists', async () =
   });
 });
 
-it('skips submission when an active or pending cleanup job exists', async () => {
+it("skips submission when an active or pending cleanup job exists", async () => {
   const jobService = {
     hasActiveOrPending: vi.fn().mockResolvedValue(true),
     submit: vi.fn(),
@@ -983,17 +975,17 @@ it('skips submission when an active or pending cleanup job exists', async () => 
   const logger = { log: vi.fn() };
   const scheduler = new CleanupAttachmentsScheduler(
     jobService as unknown as JobService,
-    logger as never,
+    logger as never
   );
 
   await scheduler.handleCleanup();
 
   expect(jobService.submit).not.toHaveBeenCalled();
   expect(logger.log).toHaveBeenCalledWith(
-    'Attachment cleanup enqueue skipped',
+    "Attachment cleanup enqueue skipped",
     expect.objectContaining({
       category: LOG_CATEGORY.SCHEDULED_TASK,
-    }),
+    })
   );
 });
 ```
@@ -1052,12 +1044,12 @@ Expected: PASS。
 ```ts
 export const JOB_NAMES = {
   // existing jobs
-  CLEANUP_ATTACHMENTS: 'cleanup-attachments',
+  CLEANUP_ATTACHMENTS: "cleanup-attachments",
 } as const;
 
 export const SubmitCleanupAttachments = async () => {
   const response = await http.post<IJobRun>(
-    '/background-tasks/cleanup-attachments',
+    "/background-tasks/cleanup-attachments"
   );
   return response.data;
 };
@@ -1094,8 +1086,7 @@ interface IJobTriggerPanelProps {
 const cleanupAttachmentsMutation = useMutation({
   mutationFn: SubmitCleanupAttachments,
   onSuccess: handleJobSubmitted,
-  onError: (error: Error) =>
-    message.error(error.message || '提交失败'),
+  onError: (error: Error) => message.error(error.message || "提交失败"),
 });
 
 const triggerLoading =

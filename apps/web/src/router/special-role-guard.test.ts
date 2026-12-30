@@ -6,10 +6,10 @@ import { hasAnySpecialRole } from "./special-role-guard";
 describe("hasAnySpecialRole", () => {
   it("accepts a user with one of the required roles", () => {
     expect(
-      hasAnySpecialRole([SpecialRoles.Developer], [
-        SpecialRoles.SuperAdmin,
-        SpecialRoles.Developer,
-      ]),
+      hasAnySpecialRole(
+        [SpecialRoles.Developer],
+        [SpecialRoles.SuperAdmin, SpecialRoles.Developer],
+      ),
     ).toBe(true);
   });
 

@@ -35,19 +35,19 @@
 
 ## 3. 核心决策
 
-| 决策 | 结论 |
-| --- | --- |
-| 清理对象 1 | 已软删除且 `deletedAt` 超过保留期的附件 |
-| 清理对象 2 | 从未绑定且 `createdAt` 超过保留期的附件 |
-| 清理动作 | 先物理删除文件，再硬删除元数据 |
-| 文件不存在 | 视为成功，继续删除元数据 |
-| 单个失败 | 不中断整批，保留元数据，等待下次执行 |
-| 批次大小 | 每次查询最多 100 条，循环处理直到无候选 |
-| 自动触发 | 每天 03:00 通过 `@nestjs/schedule` 入队 |
-| 手动触发 | 任务中心提供清理按钮 |
-| 执行载体 | BullMQ + `job_runs`，复用 `shared/jobs` |
-| 保留期 | `ATTACHMENT_CLEANUP_RETENTION_DAYS`，默认 7 天 |
-| 幂等性 | 重复执行不得重复删除元数据或抛出文件不存在错误 |
+| 决策       | 结论                                           |
+| ---------- | ---------------------------------------------- |
+| 清理对象 1 | 已软删除且 `deletedAt` 超过保留期的附件        |
+| 清理对象 2 | 从未绑定且 `createdAt` 超过保留期的附件        |
+| 清理动作   | 先物理删除文件，再硬删除元数据                 |
+| 文件不存在 | 视为成功，继续删除元数据                       |
+| 单个失败   | 不中断整批，保留元数据，等待下次执行           |
+| 批次大小   | 每次查询最多 100 条，循环处理直到无候选        |
+| 自动触发   | 每天 03:00 通过 `@nestjs/schedule` 入队        |
+| 手动触发   | 任务中心提供清理按钮                           |
+| 执行载体   | BullMQ + `job_runs`，复用 `shared/jobs`        |
+| 保留期     | `ATTACHMENT_CLEANUP_RETENTION_DAYS`，默认 7 天 |
+| 幂等性     | 重复执行不得重复删除元数据或抛出文件不存在错误 |
 
 ## 4. 模块结构
 
@@ -164,7 +164,7 @@ readonly name = JOB_NAMES.CLEANUP_ATTACHMENTS;
 执行时调用：
 
 ```ts
-AttachmentsService.cleanupExpiredAttachments()
+AttachmentsService.cleanupExpiredAttachments();
 ```
 
 ### 7.2 自动触发
@@ -202,23 +202,23 @@ POST /api/background-tasks/cleanup-attachments
 
 新增配置：
 
-| 配置项 | 环境变量 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `upload.cleanupRetentionDays` | `ATTACHMENT_CLEANUP_RETENTION_DAYS` | `7` | 清理保留天数 |
-| `upload.cleanupBatchSize` | `ATTACHMENT_CLEANUP_BATCH_SIZE` | `100` | 单次查询最大条数，必须为 1-1000 的正整数 |
+| 配置项                        | 环境变量                            | 默认值 | 说明                                     |
+| ----------------------------- | ----------------------------------- | ------ | ---------------------------------------- |
+| `upload.cleanupRetentionDays` | `ATTACHMENT_CLEANUP_RETENTION_DAYS` | `7`    | 清理保留天数                             |
+| `upload.cleanupBatchSize`     | `ATTACHMENT_CLEANUP_BATCH_SIZE`     | `100`  | 单次查询最大条数，必须为 1-1000 的正整数 |
 
 `cleanupBatchSize` 默认值为 100，允许通过环境变量调整。实现必须对配置值做范围校验；非法值在启动阶段失败，不使用静默回退值。
 
 ## 9. 错误处理
 
-| 场景 | 行为 |
-| --- | --- |
-| 单条物理文件不存在 | 计入 `missingFileCount`，继续删除元数据 |
-| 单条物理删除失败 | 计入 `failedCount`，保留元数据，继续下一条 |
-| 单条元数据硬删除失败 | 计入 `failedCount`，保留记录，交由下次重试 |
-| 候选查询失败 | 任务失败，由 BullMQ 重试 |
-| 自动任务重复候选 | 跳过本次入队并记录日志，不创建新的 `job_runs` |
-| Redis 不可用 | 任务无法入队，返回现有任务系统错误 |
+| 场景                 | 行为                                          |
+| -------------------- | --------------------------------------------- |
+| 单条物理文件不存在   | 计入 `missingFileCount`，继续删除元数据       |
+| 单条物理删除失败     | 计入 `failedCount`，保留元数据，继续下一条    |
+| 单条元数据硬删除失败 | 计入 `failedCount`，保留记录，交由下次重试    |
+| 候选查询失败         | 任务失败，由 BullMQ 重试                      |
+| 自动任务重复候选     | 跳过本次入队并记录日志，不创建新的 `job_runs` |
+| Redis 不可用         | 任务无法入队，返回现有任务系统错误            |
 
 清理任务不抛出一部分已成功、一部分失败的聚合异常，避免已成功记录被误认为回滚。
 

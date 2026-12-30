@@ -24,13 +24,11 @@ export const sortDataSource = <T extends object>(
     return dataSource;
   }
 
-  const compare = (
-    column.sorter as (
-      a: T,
-      b: T,
-      sortOrder?: typeof activeSorter.order,
-    ) => number
-  );
+  const compare = column.sorter as (
+    a: T,
+    b: T,
+    sortOrder?: typeof activeSorter.order,
+  ) => number;
   return [...dataSource].sort(
     (a, b) =>
       compare(a, b, activeSorter.order) *

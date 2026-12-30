@@ -13,8 +13,7 @@ interface LogItem {
 
 export const SocketDemo = () => {
   const user = useUserStore((state) => state.user);
-  const { isConnected, emit, on, off, joinRoom, leaveRoom } =
-    useSocket();
+  const { isConnected, emit, on, off, joinRoom, leaveRoom } = useSocket();
 
   const [logs, setLogs] = useState<LogItem[]>([]);
   const [roomName, setRoomName] = useState("");
@@ -142,7 +141,10 @@ export const SocketDemo = () => {
       message: directMessage.trim(),
     });
     if (ack.success) {
-      addLog("direct-sent", `To ${targetUserId.trim()}: ${directMessage.trim()}`);
+      addLog(
+        "direct-sent",
+        `To ${targetUserId.trim()}: ${directMessage.trim()}`,
+      );
     } else {
       addLog("error", `Send failed: ${ack.message}`);
     }

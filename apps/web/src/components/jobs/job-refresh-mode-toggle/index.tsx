@@ -1,7 +1,4 @@
-import {
-  JOB_REFRESH_MODE,
-  type JobRefreshMode,
-} from "@/services/types/job";
+import { JOB_REFRESH_MODE, type JobRefreshMode } from "@/services/types/job";
 import { Segmented } from "antd";
 
 interface IJobRefreshModeToggleProps {
