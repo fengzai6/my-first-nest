@@ -1,7 +1,7 @@
 import { CacheKeys } from '@/shared/caching/cache.constants';
 import { CacheService } from '@/shared/caching/cache.service';
 import { HashCacheService } from '@/shared/caching/hash-cache.service';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -17,8 +17,6 @@ export const BENCHMARK_THROTTLE_DEMO = {
 
 @Injectable()
 export class BenchmarkService {
-  private readonly logger = new Logger(BenchmarkService.name);
-
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     private readonly cacheService: CacheService,

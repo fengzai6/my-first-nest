@@ -70,8 +70,8 @@
 
 ### 🛠️ 开发工具
 
-- **ESLint** - 代码质量检查
-- **Prettier** - 代码格式化
+- **Oxlint** - 通过 oxlint-tsgolint 运行类型感知规则
+- **Oxfmt** - 代码格式化与前端 Tailwind CSS 类名排序
 - **Vitest** - 单元测试和 E2E 测试
 
 ## 项目特点
@@ -221,8 +221,9 @@ pnpm docs:build
 ### 其他常用命令
 
 ```bash
-pnpm lint         # 运行所有应用的代码检查
-pnpm format       # 格式化所有代码
+pnpm type-check   # 使用 tsc 检查前后端类型
+pnpm lint         # 检查前后端，自动修复并格式化服务端代码
+pnpm format       # 用 Oxfmt 格式化工作区文件
 pnpm test         # 含服务端 E2E，会清空测试表，请使用独立的测试数据库和 Redis
 pnpm clean        # 清理构建产物和工作区依赖
 ```
@@ -369,7 +370,7 @@ modules/xxx/
 - 使用 DTO 进行数据验证
 - 统一的错误处理
 - 规范的代码注释
-- 使用 ESLint 和 Prettier 保持代码风格一致
+- 使用 Oxlint 检查代码，使用 Oxfmt 格式化。VS Code 的工作区设置使用 Oxc 扩展（`oxc.oxc-vscode`）。
 - Commit 规范由 Code Review 与仓库约定约束
 
 ## 学习资源

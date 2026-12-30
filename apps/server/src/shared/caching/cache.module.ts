@@ -2,13 +2,7 @@ import { AppConfigModule } from '@/config/config.module';
 import { getConfig } from '@/config/configuration';
 import KeyvRedis from '@keyv/redis';
 import { CACHE_MANAGER, CacheModule } from '@nestjs/cache-manager';
-import {
-  Global,
-  Inject,
-  Logger,
-  Module,
-  OnApplicationBootstrap,
-} from '@nestjs/common';
+import { Global, Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { RedisClientType } from '@redis/client';
 import type { Cache } from 'cache-manager';
@@ -102,7 +96,6 @@ export class RedisCacheModule implements OnApplicationBootstrap {
 
   constructor(
     private readonly configService: ConfigService,
-    @Inject(CACHE_MANAGER) private readonly cache: Cache,
     private readonly health: CacheHealthIndicator,
   ) {}
 

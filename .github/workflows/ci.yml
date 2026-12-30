@@ -45,7 +45,7 @@ jobs:
         run: pnpm type-check
 
       - name: Lint server
-        run: pnpm --filter @my-first-nest/server exec eslint "{src,database,tests}/**/*.ts"
+        run: pnpm --filter @my-first-nest/server run lint:check
 
       - name: Lint web
         run: pnpm --filter @my-first-nest/web run lint

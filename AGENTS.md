@@ -23,7 +23,7 @@ my-first-nest/
 | 后端 | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO |
 | 前端 | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
 | 文档 | VitePress |
-| 代码质量 | ESLint, Prettier |
+| 代码质量 | Oxlint、Oxfmt、TypeScript |
 
 ## 开发命令
 
@@ -43,8 +43,9 @@ pnpm web:build
 pnpm build               # 构建所有
 
 # 代码检查
-pnpm lint                # 所有 workspace
-pnpm format              # Prettier 格式化
+pnpm type-check          # 前后端 TypeScript 类型检查
+pnpm lint                # 前后端 Oxlint 检查，服务端自动修复并格式化
+pnpm format              # Oxfmt 格式化
 
 # 测试
 pnpm --filter @my-first-nest/server run test --exclude='tests/e2e/**'

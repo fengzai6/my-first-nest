@@ -100,7 +100,6 @@ docker/docker-compose*.yml
 # ===========================================
 .cache
 .parcel-cache
-.eslintcache
 .turbo
 .swc
 
@@ -117,7 +116,5 @@ apps/docs/*
 # ===========================================
 .husky
 .commitlintrc*
-.prettierrc*
-.eslintrc*
-eslint.config.*
-prettier.config.*
+**/.oxfmtrc.json
+**/.oxlintrc.json

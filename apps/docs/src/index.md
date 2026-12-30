@@ -16,7 +16,7 @@ hero:
 
 features:
   - title: 🏗️ 企业级项目架构
-    details: 严格遵循 NestJS 最佳实践，模块化设计，清晰的目录结构，完善的 TypeScript 类型检查，ESLint + Prettier 代码规范，Husky + Commitlint 提交检查
+    details: 按 NestJS 模块组织代码，使用 TypeScript 检查类型、Oxlint 检查代码、Oxfmt 统一格式
   - title: 🔐 完整的认证授权系统
     details: 基于 JWT 的双 Token 认证（AccessToken + RefreshToken），RBAC 权限管理，用户角色权限分离，支持群组管理，安全可靠的身份验证机制
   - title: 🗄️ 强大的数据库管理
