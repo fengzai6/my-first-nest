@@ -1,5 +1,5 @@
 import { API_KEY_SCOPE, type ApiKeyScope } from '@/common/constants/api-key';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -59,3 +59,7 @@ export class CreateApiKeyDto {
   @Matches(EXPIRES_AT_PATTERN, { message: EXPIRES_AT_DESCRIPTION })
   expiresAt: string;
 }
+
+export class RotateApiKeyDto extends PickType(CreateApiKeyDto, [
+  'expiresAt',
+] as const) {}

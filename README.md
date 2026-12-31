@@ -96,7 +96,7 @@
 - [x] 用户群组结构管理
 - [x] JWT 认证与授权
 - [x] 双 token 认证：AccessToken 和 RefreshToken
-- [x] [对外接口 API Key 认证与管理](apps/server/src/modules/api-keys/README.md)（创建、列表、撤销、哈希存储、scope、过期、Guard）
+- [x] [对外接口 API Key 认证与管理](apps/server/src/modules/api-keys/README.md)（个人自助管理、手动双钥轮换、scope 与业务权限校验、按密钥限频、放行记录、附件清理状态查询）
 - [x] 数据库初始化和相关迁移工具
   - [x] migration 生成工具
   - [x] 数据库初始化脚本

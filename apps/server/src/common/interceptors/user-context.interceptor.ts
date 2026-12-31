@@ -18,11 +18,12 @@ import { Observable } from 'rxjs';
  */
 @Injectable()
 export class UserContextInterceptor implements NestInterceptor {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  intercept<T>(context: ExecutionContext, next: CallHandler<T>): Observable<T> {
     const request = context.switchToHttp().getRequest<Request>();
     const requestContext = requestContextStorage.getStore();
 
-    if (requestContext) {
+    // NOTE: 对外接口由 API Key 守卫确定归属，request.user 仅代表 JWT 身份。
+    if (requestContext && !requestContext.apiKeyId) {
       requestContext.userId = request.user?.id;
     }
 

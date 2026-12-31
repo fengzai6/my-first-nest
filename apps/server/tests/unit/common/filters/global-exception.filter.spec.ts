@@ -102,6 +102,22 @@ describe('GlobalExceptionsFilter', () => {
     expect(body).not.toContain(digest);
   });
 
+  it('redacts encoded credentials in both the path and the echoed routing error', () => {
+    const { filter } = createFilter();
+    const key = '%61k%5f' + 'a'.repeat(42) + '%2D';
+    const path = '/api/' + key + '?%61pi%4Bey=short%20value&keep=%zz';
+    const { host, json } = createHost(path);
+
+    filter.catch(new BadRequestException('Cannot GET ' + path), host);
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/api/[REDACTED]?%61pi%4Bey=[REDACTED]&keep=%zz',
+        message: 'Cannot GET /api/[REDACTED]?%61pi%4Bey=[REDACTED]&keep=%zz',
+      }),
+    );
+  });
+
   it('should expose non-production error message for unknown errors', () => {
     const { filter, logger } = createFilter();
     const { host, json, status } = createHost();

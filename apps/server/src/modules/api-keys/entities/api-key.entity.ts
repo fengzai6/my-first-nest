@@ -2,7 +2,14 @@ import type { ApiKeyScope } from '@/common/constants/api-key';
 import { User } from '@/modules/users/entities/user.entity';
 import { BaseEntity } from '@/shared/entity/base.entity';
 import { Exclude } from 'class-transformer';
-import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import {
+  Column,
+  Entity,
+  ForeignKey,
+  Index,
+  JoinColumn,
+  ManyToOne,
+} from 'typeorm';
 
 @Entity('api_keys')
 @Index('IDX_api_keys_owner_created', ['ownerId', 'createdAt', 'id'])
@@ -27,6 +34,18 @@ export class ApiKey extends BaseEntity {
   @Column({ length: 64, select: false })
   keyHash: string;
 
+  @Column({ type: 'varchar', length: 8, nullable: true })
+  keyHint: string | null;
+
+  // NOTE: 替代钥失效后原钥还能再轮换，历史关联允许重复。
+  @Index('IDX_api_keys_replaces_key_id')
+  @ForeignKey(() => ApiKey, {
+    name: 'FK_api_keys_replaces',
+    onDelete: 'SET NULL',
+  })
+  @Column({ type: 'bigint', nullable: true })
+  replacesKeyId: string | null;
+
   @Column({ type: 'text', array: true })
   scopes: ApiKeyScope[];
 
@@ -35,4 +54,16 @@ export class ApiKey extends BaseEntity {
 
   @Column({ type: 'timestamptz', nullable: true })
   revokedAt: Date | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  lastAllowedAt: Date | null;
+
+  @Column({ type: 'int', default: 0 })
+  allowedCount: number;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  windowStartedAt: Date | null;
+
+  @Column({ type: 'int', default: 0 })
+  windowCount: number;
 }

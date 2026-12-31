@@ -48,13 +48,22 @@ export class LoggerService {
     try {
       const context = requestContextStorage.getStore();
       const url = this.resolveValue(options.url, context?.url ?? null);
+      let logContext = options.context ?? null;
+      if (options.category === LOG_CATEGORY.HTTP && context?.apiKeyId) {
+        logContext = {
+          ...logContext,
+          apiKeyId: context.apiKeyId,
+          apiKeyScope: context.apiKeyScope,
+        };
+      }
+
       event = {
         // NOTE: ID 必须在入队前生成，job 重试时同一事件 ID 不变，落库的 orIgnore 才能去重。
         id: generateSnowflakeId(),
         level,
         category: options.category ?? LOG_CATEGORY.BUSINESS,
         message: redactApiKeys(message),
-        context: options.context ?? null,
+        context: logContext,
         requestId: this.resolveValue(
           options.requestId,
           context?.requestId ?? null,
@@ -77,10 +86,9 @@ export class LoggerService {
       );
       this.queue.enqueue(event);
     } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
       process.stderr.write(
-        `Failed to create or enqueue log: ${
-          error instanceof Error ? error.message : String(error)
-        }\n`,
+        `Failed to create or enqueue log: ${redactApiKeys(reason)}\n`,
       );
     }
   }

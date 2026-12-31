@@ -16,6 +16,7 @@ import {
   vi,
 } from 'vitest';
 import { CreateApiKeys20261231100000 } from '../../database/migrations/20261231100000-create-api-keys';
+import { AddApiKeyLifecycle20261231110000 } from '../../database/migrations/20261231110000-add-api-key-lifecycle';
 import { TestHelper } from './helpers/test-helper';
 
 interface ICreatedKey {
@@ -87,6 +88,25 @@ describe('API keys (e2e)', () => {
         name: 'X-API-Key',
       });
       expect(spec.paths[management]?.post?.security).toEqual([{ bearer: [] }]);
+      expect(spec.paths[management + '/scopes']?.get?.security).toEqual([
+        { bearer: [] },
+      ]);
+      const rotation = spec.paths[management + '/{id}/rotate']?.post;
+      expect(rotation?.security).toEqual([{ bearer: [] }]);
+      expect(rotation?.responses).toHaveProperty('409');
+      const revocation = spec.paths[management + '/{id}']?.delete;
+      expect(revocation?.parameters).toContainEqual(
+        expect.objectContaining({
+          name: 'expectedPartnerId',
+          in: 'query',
+          required: false,
+          schema: expect.objectContaining({ type: 'string' }),
+        }),
+      );
+      expect(revocation?.responses).toHaveProperty('409');
+      expect(spec.components?.schemas?.RotationPartnerDto).toMatchObject({
+        properties: { expiresAt: { type: 'string', format: 'date-time' } },
+      });
       expect(spec.paths[profile]?.get?.security).toEqual([{ 'X-API-Key': [] }]);
       expect(spec.paths[currentKey]?.get?.security).toEqual([
         { 'X-API-Key': [] },
@@ -125,12 +145,34 @@ describe('API keys (e2e)', () => {
   it('recreates the migrated key columns, indexes and cascading owner reference', async () => {
     const runner = helper.dataSource.createQueryRunner();
     const migration = new CreateApiKeys20261231100000();
+    const lifecycle = new AddApiKeyLifecycle20261231110000();
     await runner.startTransaction();
     try {
       // NOTE: TestHelper 启动时会同步实体，需用迁移重建后再核对实际列名。
+      await lifecycle.down(runner);
       await migration.down(runner);
       expect(await runner.hasTable('api_keys')).toBe(false);
       await migration.up(runner);
+      const digest = createHash('sha256').update(randomUUID()).digest('hex');
+      await runner.query(
+        `INSERT INTO api_keys (id, owner_id, name, key_hash, scopes, expires_at)
+         VALUES (1, $1, 'legacy', $2, ARRAY['profile:read'], $3)`,
+        [owner.id, digest, expiresAt],
+      );
+      await lifecycle.up(runner);
+      const legacy = await runner.manager
+        .getRepository(ApiKey)
+        .findOneByOrFail({ id: '1' });
+      expect(legacy).toMatchObject({
+        ownerId: owner.id,
+        scopes: ['profile:read'],
+        keyHint: null,
+        replacesKeyId: null,
+        allowedCount: 0,
+        lastAllowedAt: null,
+        windowCount: 0,
+        windowStartedAt: null,
+      });
       const table = await runner.getTable('api_keys');
       const entity = helper.dataSource.entityMetadatas.find(
         (item) => item.tableName === 'api_keys',
@@ -138,17 +180,25 @@ describe('API keys (e2e)', () => {
       expect(
         entity?.columns.map((column) => column.databaseName).sort(),
       ).toEqual(table?.columns.map((column) => column.name).sort());
-      expect(entity?.foreignKeys.map((fk) => fk.columnNames)).toEqual(
-        table?.foreignKeys.map((fk) => fk.columnNames),
+      expect(
+        entity?.foreignKeys.flatMap((fk) => fk.columnNames).sort(),
+      ).toEqual(table?.foreignKeys.flatMap((fk) => fk.columnNames).sort());
+      expect(table?.foreignKeys).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            columnNames: ['owner_id'],
+            referencedTableName: 'users',
+            referencedColumnNames: ['id'],
+            onDelete: 'CASCADE',
+          }),
+          expect.objectContaining({
+            columnNames: ['replaces_key_id'],
+            referencedTableName: 'api_keys',
+            referencedColumnNames: ['id'],
+            onDelete: 'SET NULL',
+          }),
+        ]),
       );
-      expect(table?.foreignKeys).toMatchObject([
-        {
-          columnNames: ['owner_id'],
-          referencedTableName: 'users',
-          referencedColumnNames: ['id'],
-          onDelete: 'CASCADE',
-        },
-      ]);
       expect(table?.findColumnByName('expires_at')).toMatchObject({
         type: 'timestamp with time zone',
         isNullable: false,
@@ -171,8 +221,14 @@ describe('API keys (e2e)', () => {
         expect.arrayContaining([
           { unique: true, columns: ['key_hash'] },
           { unique: false, columns: ['owner_id', 'created_at', 'id'] },
+          { unique: false, columns: ['replaces_key_id'] },
         ]),
       );
+      await lifecycle.down(runner);
+      expect(await runner.hasColumn('api_keys', 'key_hint')).toBe(false);
+      expect(
+        await runner.query('SELECT key_hash FROM api_keys WHERE id = 1'),
+      ).toEqual([{ key_hash: digest }]);
     } finally {
       await runner.rollbackTransaction();
       await runner.release();
@@ -193,7 +249,16 @@ describe('API keys (e2e)', () => {
         revokedAt: null,
       };
       expect(apiKey).toMatch(/^ak_[\w-]{43}$/);
-      expect(created).toStrictEqual({ ...metadata, apiKey });
+      const managed = {
+        ...metadata,
+        keyHint: 'ak_…' + apiKey.slice(-4),
+        status: 'active',
+        lastAllowedAt: null,
+        allowedCount: 0,
+        replacesKeyId: null,
+        rotationPartner: null,
+      };
+      expect(created).toStrictEqual({ ...managed, apiKey });
       const digest = createHash('sha256').update(apiKey).digest('hex');
       const rows: unknown[] = await helper.dataSource.query(
         'SELECT * FROM api_keys WHERE id = $1',
@@ -207,7 +272,7 @@ describe('API keys (e2e)', () => {
         .auth(token, { type: 'bearer' })
         .expect(200);
       expect(listed.body).toStrictEqual({
-        list: [metadata],
+        list: [managed],
         total: 1,
         page: 1,
         pageSize: 20,

@@ -7,6 +7,8 @@ export interface IRequestContext {
   url: string;
   ip: string;
   userId?: string;
+  apiKeyId?: string;
+  apiKeyScope?: string;
 }
 
 export const requestContextStorage = new AsyncLocalStorage<IRequestContext>();

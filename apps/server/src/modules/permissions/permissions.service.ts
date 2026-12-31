@@ -5,7 +5,7 @@ import {
 } from '@/common/exceptions/error.exception';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindManyOptions, In, Repository } from 'typeorm';
+import { EntityManager, FindManyOptions, In, Repository } from 'typeorm';
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
 import { Permission } from './entities/permission.entity';
@@ -23,8 +23,11 @@ export class PermissionsService {
     return this.permissionRepository.save(permission);
   }
 
-  findByCodes(codes: PermissionCodeType[]) {
-    return this.permissionRepository.find({
+  findByCodes(codes: PermissionCodeType[], manager?: EntityManager) {
+    const repository = manager
+      ? manager.getRepository(Permission)
+      : this.permissionRepository;
+    return repository.find({
       where: {
         code: In(codes),
       },
@@ -39,8 +42,15 @@ export class PermissionsService {
     return this.permissionRepository.find(criteria);
   }
 
-  hasUserPermission(userId: string, code: PermissionCodeType) {
-    return this.permissionRepository.exists({
+  hasUserPermission(
+    userId: string,
+    code: PermissionCodeType,
+    manager?: EntityManager,
+  ) {
+    const repository = manager
+      ? manager.getRepository(Permission)
+      : this.permissionRepository;
+    return repository.exists({
       where: {
         code,
         roles: {

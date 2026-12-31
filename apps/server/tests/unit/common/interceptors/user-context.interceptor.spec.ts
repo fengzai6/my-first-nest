@@ -46,6 +46,36 @@ describe('UserContextInterceptor', () => {
     });
   });
 
+  it.each([undefined, createUser()])(
+    'keeps the API key owner set by the guard when request.user is %s',
+    async (user) => {
+      const interceptor = new UserContextInterceptor();
+      const context = {
+        switchToHttp: () => ({ getRequest: () => ({ user }) }),
+      } as unknown as ExecutionContext;
+      const requestContext: IRequestContext = {
+        requestId: 'request-id',
+        startedAt: 0,
+        method: 'GET',
+        url: '/api/external/profile',
+        ip: '127.0.0.1',
+        userId: 'key-owner',
+        apiKeyId: 'key-id',
+        apiKeyScope: 'profile:read',
+      };
+
+      const owner = await requestContextStorage.run(requestContext, () =>
+        firstValueFrom(
+          interceptor.intercept(context, {
+            handle: () => of(requestContextStorage.getStore()?.userId),
+          }),
+        ),
+      );
+
+      expect(owner).toBe('key-owner');
+    },
+  );
+
   it('should not leak user context after observable completes', async () => {
     const interceptor = new UserContextInterceptor();
     const user = createUser();
