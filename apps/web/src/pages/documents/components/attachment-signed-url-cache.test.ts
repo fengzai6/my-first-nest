@@ -63,7 +63,10 @@ describe("createAttachmentSignedUrlCache", () => {
     const request = vi
       .fn()
       .mockRejectedValueOnce(new Error("network"))
-      .mockResolvedValueOnce({ url: "/retry", expiresAt: Date.now() + 300_000 });
+      .mockResolvedValueOnce({
+        url: "/retry",
+        expiresAt: Date.now() + 300_000,
+      });
     const cache = createAttachmentSignedUrlCache(request);
 
     await expect(cache.get()).rejects.toThrow("network");

@@ -40,7 +40,10 @@ export const Logs = () => {
     enabled: selectedLogId !== null,
   });
 
-  const handleTimeRangeChange = (nextStartTime?: string, nextEndTime?: string) => {
+  const handleTimeRangeChange = (
+    nextStartTime?: string,
+    nextEndTime?: string,
+  ) => {
     setStartTime(nextStartTime);
     setEndTime(nextEndTime);
     setPage(1);

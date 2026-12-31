@@ -2,8 +2,11 @@
   "cSpell.words": ["metatype", "fengzai", "tailwindcss"],
   "editor.detectIndentation": false,
   "editor.tabSize": 2,
+  "[typescript][typescriptreact][javascript][javascriptreact][json][markdown]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit",
-    "source.fixAll.eslint": "explicit"
+    "source.fixAll.oxc": "explicit"
   }
 }

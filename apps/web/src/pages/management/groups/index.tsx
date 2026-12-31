@@ -50,7 +50,9 @@ export const Groups = () => {
   const [isGroupFormOpen, setIsGroupFormOpen] = useState(false);
   const [isMemberManagementOpen, setIsMemberManagementOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<IGroup | null>(null);
-  const [selectedGroupId, setSelectedGroupId] = useState<IGroup["id"] | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<IGroup["id"] | null>(
+    null,
+  );
   const [viewMode, setViewMode] = useState<"tree" | "table">("table");
 
   const queryClient = useQueryClient();
@@ -94,7 +96,8 @@ export const Groups = () => {
   };
 
   const allGroups = flattenGroups(groupTrees);
-  const selectedGroup = allGroups.find((group) => group.id === selectedGroupId) ?? null;
+  const selectedGroup =
+    allGroups.find((group) => group.id === selectedGroupId) ?? null;
 
   // 创建群组
   const createGroupMutation = useMutation({

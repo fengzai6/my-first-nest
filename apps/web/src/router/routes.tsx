@@ -16,10 +16,7 @@ import { AttachmentsManagement } from "@/pages/management/attachments";
 import { Navigate, Outlet, type RouteObject } from "react-router";
 import { AuthGuard } from "./auth-guard";
 import { PermissionGuard } from "./permission-guard";
-import {
-  LOG_ROUTE_ROLES,
-  SpecialRoleGuard,
-} from "./special-role-guard";
+import { LOG_ROUTE_ROLES, SpecialRoleGuard } from "./special-role-guard";
 
 export const routes: RouteObject[] = [
   {

@@ -141,11 +141,7 @@ export const Cats = () => {
       dataIndex: "owner",
       key: "owner",
       render: (owner: ICat["owner"]) =>
-        owner ? (
-          <Tag color="blue">{owner.displayName}</Tag>
-        ) : (
-          <Tag>无主人</Tag>
-        ),
+        owner ? <Tag color="blue">{owner.displayName}</Tag> : <Tag>无主人</Tag>,
     },
     {
       title: "操作",
@@ -230,9 +226,7 @@ export const Cats = () => {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
             />
-            <div className="text-gray-500">
-              共 {filteredCats.length} 只猫咪
-            </div>
+            <div className="text-gray-500">共 {filteredCats.length} 只猫咪</div>
           </div>
         </div>
 

@@ -79,9 +79,8 @@ export class GroupsController {
   @GroupMemberRoles([GroupMemberRolesEnum.SuperiorLeader])
   @Post(':groupId/roles')
   updateGroupRole(
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    @Param('groupId') groupId: string,
-    @Body() updateGroupRoleDto: undefined,
+    @Param('groupId') _groupId: string,
+    @Body() _updateGroupRoleDto: undefined,
   ) {
     return 'hello';
   }

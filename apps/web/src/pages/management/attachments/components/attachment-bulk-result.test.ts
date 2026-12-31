@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { getBulkFailureLines, getRemainingSelectionIds } from "./attachment-bulk-result";
+import {
+  getBulkFailureLines,
+  getRemainingSelectionIds,
+} from "./attachment-bulk-result";
 
 describe("attachment bulk results", () => {
   it("keeps failed and newly selected ids while removing successful ids", () => {
-    const remaining = getRemainingSelectionIds(
-      ["a", "b", "c", "d"],
-      {
-        succeeded: ["a", "c"],
-        failed: [{ id: "b", reason: "已绑定" }],
-      },
-    );
+    const remaining = getRemainingSelectionIds(["a", "b", "c", "d"], {
+      succeeded: ["a", "c"],
+      failed: [{ id: "b", reason: "已绑定" }],
+    });
 
     expect(remaining).toEqual(["b", "d"]);
   });

@@ -25,15 +25,35 @@
       "groupName": "TypeORM and PostgreSQL driver"
     },
     {
-      "matchPackageNames": ["bullmq", "@nestjs/bullmq", "@bull-board/**", "ioredis"],
+      "matchPackageNames": [
+        "bullmq",
+        "@nestjs/bullmq",
+        "@bull-board/**",
+        "ioredis"
+      ],
       "groupName": "BullMQ and Bull Board"
     },
     {
-      "matchPackageNames": ["keyv", "@keyv/redis", "@redis/client", "cache-manager", "@nestjs/cache-manager"],
+      "matchPackageNames": [
+        "keyv",
+        "@keyv/redis",
+        "@redis/client",
+        "cache-manager",
+        "@nestjs/cache-manager"
+      ],
       "groupName": "Redis cache"
     },
     {
-      "matchPackageNames": ["vite", "vitepress", "@vitejs/**", "rolldown", "@rolldown/plugin-babel", "babel-plugin-react-compiler", "@tailwindcss/vite", "tailwindcss"],
+      "matchPackageNames": [
+        "vite",
+        "vitepress",
+        "@vitejs/**",
+        "rolldown",
+        "@rolldown/plugin-babel",
+        "babel-plugin-react-compiler",
+        "@tailwindcss/vite",
+        "tailwindcss"
+      ],
       "groupName": "Vite and build plugins"
     }
   ]

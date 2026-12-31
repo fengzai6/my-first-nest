@@ -46,6 +46,7 @@ apps/web/src/
 ### Task 1: SSE 协议与缓存订阅
 
 **Files:**
+
 - Modify: `apps/web/src/services/types/job.ts`
 - Modify: `apps/web/src/services/hooks/use-job-polling.ts`
 - Create: `apps/web/src/services/hooks/job-sse.ts`
@@ -53,6 +54,7 @@ apps/web/src/
 - Modify: `apps/web/src/services/hooks/__tests__/use-job-polling.test.ts`
 
 **Interfaces:**
+
 - Produces `JOB_REFRESH_MODE`、`JobRefreshMode`、`JOB_SSE_EVENT`、`JobSseEventName`。
 - Produces `getJobDetailQueryKey(jobId: string)`，供轮询与 SSE 共用 `['jobs', 'detail', jobId]` 缓存键。
 - Produces `subscribeToJobSse(options): (() => void) | undefined`；它写入 React Query 缓存，并由返回函数关闭 `SseSubscription`。
@@ -78,10 +80,10 @@ it("将完整 SSE 快照替换详情与任务列表缓存", async () => {
   });
 
   expect(queryClient.getQueryData(getJobDetailQueryKey("job-1"))).toEqual(
-    activeJob,
+    activeJob
   );
   expect(queryClient.getQueryData<IJobsPage>(listKey)?.list[0]).toEqual(
-    activeJob,
+    activeJob
   );
   cleanup?.();
 });
@@ -96,7 +98,7 @@ it("非 snapshot 事件先到时不让后续 snapshot 回退缓存", async () =>
   await sseOptions?.onMessage?.(staleSnapshotEvent);
 
   expect(queryClient.getQueryData(getJobDetailQueryKey("job-1"))).toEqual(
-    updatedJob,
+    updatedJob
   );
 });
 
@@ -202,59 +204,59 @@ export const subscribeToJobSse = ({
   };
 
   subscription = http.sse(`/jobs/${jobId}/events`, {
-  maxRetries: 5,
-  sequentialMessages: true,
-  onOpen: () => {
-    if (disposed) return;
-    receivedNonSnapshotEvent = false;
-    onConnectionState("open");
-  },
-  onRetry: () => {
-    if (!disposed) onConnectionState("retrying");
-  },
-  onError: (error) => reportError(error),
-  onMessage: async (event) => {
-    if (disposed || !isJobSseEventName(event.event)) return;
-    if (event.event === JOB_SSE_EVENT.SNAPSHOT && receivedNonSnapshotEvent) {
-      return;
-    }
+    maxRetries: 5,
+    sequentialMessages: true,
+    onOpen: () => {
+      if (disposed) return;
+      receivedNonSnapshotEvent = false;
+      onConnectionState("open");
+    },
+    onRetry: () => {
+      if (!disposed) onConnectionState("retrying");
+    },
+    onError: (error) => reportError(error),
+    onMessage: async (event) => {
+      if (disposed || !isJobSseEventName(event.event)) return;
+      if (event.event === JOB_SSE_EVENT.SNAPSHOT && receivedNonSnapshotEvent) {
+        return;
+      }
 
-    let data: unknown;
-    try {
-      data = JSON.parse(event.data);
-    } catch {
-      reportError(new Error("任务 SSE 事件数据不是有效 JSON"));
-      subscription.close();
-      return;
-    }
+      let data: unknown;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        reportError(new Error("任务 SSE 事件数据不是有效 JSON"));
+        subscription.close();
+        return;
+      }
 
-    if (!isJobRun(data)) {
-      reportError(new Error("任务 SSE 事件数据格式无效"));
-      subscription.close();
-      return;
-    }
+      if (!isJobRun(data)) {
+        reportError(new Error("任务 SSE 事件数据格式无效"));
+        subscription.close();
+        return;
+      }
 
-    if (event.event !== JOB_SSE_EVENT.SNAPSHOT) {
-      receivedNonSnapshotEvent = true;
-    }
+      if (event.event !== JOB_SSE_EVENT.SNAPSHOT) {
+        receivedNonSnapshotEvent = true;
+      }
 
-    queryClient.setQueryData(getJobDetailQueryKey(jobId), data);
-    syncJobToJobsListCache(queryClient, data);
-    onEventReceived();
+      queryClient.setQueryData(getJobDetailQueryKey(jobId), data);
+      syncJobToJobsListCache(queryClient, data);
+      onEventReceived();
 
-    if (isTerminalJob(data)) {
-      terminal = true;
-      subscription.close();
-    }
-  },
-  onClose: (reason) => {
-    if (disposed) return;
-    onConnectionState("closed");
-    if (!terminal && reason !== "manual" && reason !== "signal") {
-      reportError(new Error(`任务 SSE 订阅已关闭：${reason}`));
-    }
-  },
-});
+      if (isTerminalJob(data)) {
+        terminal = true;
+        subscription.close();
+      }
+    },
+    onClose: (reason) => {
+      if (disposed) return;
+      onConnectionState("closed");
+      if (!terminal && reason !== "manual" && reason !== "signal") {
+        reportError(new Error(`任务 SSE 订阅已关闭：${reason}`));
+      }
+    },
+  });
 
   return () => {
     disposed = true;
@@ -274,11 +276,13 @@ Expected: PASS，且列表缓存同步的既有三项断言继续通过。
 ### Task 2: React SSE Hook 与轮询互斥启用
 
 **Files:**
+
 - Create: `apps/web/src/services/hooks/use-job-sse.ts`
 - Modify: `apps/web/src/services/hooks/use-job-polling.ts`
 - Test: `apps/web/src/services/hooks/__tests__/job-sse.test.ts`
 
 **Interfaces:**
+
 - Produces `useJobSse(jobId: string | null, enabled: boolean)`。
 - 返回 `{ data, error, isLoading, isFetching, connectionState, lastEventAt, retry }`。
 - `useJobPolling(jobId, enabled)` 只在 `enabled && Boolean(jobId)` 时请求与轮询。
@@ -293,7 +297,7 @@ expect(sse).toHaveBeenCalledWith(
   expect.objectContaining({
     maxRetries: 5,
     sequentialMessages: true,
-  }),
+  })
 );
 ```
 
@@ -371,12 +375,14 @@ Expected: 两个测试文件通过；TypeScript 不出现未使用变量、错�
 ### Task 3: Jobs 页面模式切换与详情状态
 
 **Files:**
+
 - Create: `apps/web/src/components/jobs/job-refresh-mode-toggle/index.tsx`
 - Modify: `apps/web/src/components/jobs/job-detail-panel/index.tsx`
 - Modify: `apps/web/src/pages/jobs/index.tsx`
 - Modify: `docs/superpowers/specs/2026-07-28-jobs-phase2-learning-console-design.md` only if implementation differs from the approved design
 
 **Interfaces:**
+
 - `JobRefreshModeToggle` 接收 `mode: JobRefreshMode` 与 `onChange(mode: JobRefreshMode)`。
 - `JobDetailPanel` 接收当前模式、SSE 连接状态、最近事件时间、错误和重试函数。
 - `Jobs` 同时调用两个详情 hook，但以 `enabled` 参数保证仅当前模式工作。
@@ -404,15 +410,15 @@ Expected: 两个测试文件通过；TypeScript 不出现未使用变量、错�
 
 ```ts
 const [refreshMode, setRefreshMode] = useState<JobRefreshMode>(
-  JOB_REFRESH_MODE.SSE,
+  JOB_REFRESH_MODE.SSE
 );
 const pollingDetailQuery = useJobPolling(
   selectedJobId,
-  refreshMode === JOB_REFRESH_MODE.POLLING,
+  refreshMode === JOB_REFRESH_MODE.POLLING
 );
 const sseDetailQuery = useJobSse(
   selectedJobId,
-  refreshMode === JOB_REFRESH_MODE.SSE,
+  refreshMode === JOB_REFRESH_MODE.SSE
 );
 ```
 

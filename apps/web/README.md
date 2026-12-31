@@ -22,28 +22,28 @@
 
 ### 环境要求
 
-请使用 [Node.js](https://nodejs.org/) 24 LTS（24.11.0 起），并运行 `corepack enable` 启用项目指定的 Yarn。
+请使用 [Node.js](https://nodejs.org/) 24 LTS（24.11.0 起），并运行 `corepack enable pnpm` 启用项目指定的 pnpm。
 
 ### 安装依赖
 
-进入 `client` 目录，然后运行以下命令安装项目所需的依赖：
+在仓库根目录安装工作区依赖。
 
 ```bash
-yarn
+pnpm install
 ```
 
 ### 运行开发服务器
 
-安装完依赖后，可以通过以下命令来启动本地开发服务器：
+在仓库根目录启动前端开发服务器。
 
 ```bash
-yarn dev
+pnpm web:dev
 ```
 
 ## 目录结构
 
 ```
-client/
+apps/web/
 ├── public/          # 静态资源
 ├── src/
 │   ├── assets/        # 图片等资源文件

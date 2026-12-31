@@ -1,5 +1,5 @@
-import guide from './guide.ts';
-import notes from './notes.ts';
+import guide from "./guide.ts";
+import notes from "./notes.ts";
 
 const sidebars = {
   ...guide,

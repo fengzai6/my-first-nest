@@ -2,24 +2,20 @@ FROM node:24-alpine AS base
 RUN corepack enable
 WORKDIR /app
 
-FROM base AS deps
-COPY package.json yarn.lock .yarnrc.yml ./
+FROM base AS manifests
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/server/package.json ./apps/server/
-COPY apps/web/package.json ./apps/web/
-COPY apps/docs/package.json ./apps/docs/
-RUN yarn install --immutable
 
-FROM deps AS builder
-COPY . .
-RUN yarn workspace @my-first-nest/server build
-RUN yarn workspace @my-first-nest/web build
-
-FROM base AS prod-deps
-COPY package.json yarn.lock .yarnrc.yml ./
-COPY apps/server/package.json ./apps/server/
+FROM manifests AS builder
 COPY apps/web/package.json ./apps/web/
-COPY apps/docs/package.json ./apps/docs/
-RUN yarn workspaces focus @my-first-nest/server --production
+RUN pnpm install --frozen-lockfile
+COPY apps/server ./apps/server
+COPY apps/web ./apps/web
+RUN pnpm server:build
+RUN pnpm web:build
+
+FROM manifests AS prod-deps
+RUN pnpm --filter @my-first-nest/server install --prod --frozen-lockfile
 
 FROM node:24-alpine AS runner
 RUN apk add --no-cache nginx

@@ -7,14 +7,8 @@ import type { ICreateCatDto, IUpdateCatOwnerDto } from "@/services/dtos/cat";
 import type { IUser } from "@/services/types/user";
 
 const createCatSchema = z.object({
-  name: z
-    .string()
-    .min(1, "请输入猫咪名称")
-    .max(50, "名称不能超过50个字符"),
-  breed: z
-    .string()
-    .min(1, "请输入品种")
-    .max(50, "品种不能超过50个字符"),
+  name: z.string().min(1, "请输入猫咪名称").max(50, "名称不能超过50个字符"),
+  breed: z.string().min(1, "请输入品种").max(50, "品种不能超过50个字符"),
   age: z.number().min(0, "年龄不能为负数").max(30, "年龄不能超过30"),
 });
 

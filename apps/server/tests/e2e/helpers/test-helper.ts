@@ -136,7 +136,8 @@ export class TestHelper {
    */
   private extractRefreshToken(res: request.Response): string {
     const cookies = res.headers['set-cookie'] as unknown as
-      string[] | undefined;
+      | string[]
+      | undefined;
     if (!cookies) return '';
 
     const rtCookie = cookies.find((c) => c.startsWith('refreshToken='));

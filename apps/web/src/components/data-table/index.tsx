@@ -3,11 +3,7 @@ import { Pagination, Table } from "antd";
 import type { ColumnsType, TableProps } from "antd/es/table";
 import type { SorterResult } from "antd/es/table/interface";
 import { useEffect, useRef, useState } from "react";
-import {
-  clampPage,
-  getPaginatedDataSource,
-  sortDataSource,
-} from "./utils";
+import { clampPage, getPaginatedDataSource, sortDataSource } from "./utils";
 
 interface IDataTableProps<T> {
   columns: ColumnsType<T>;
@@ -50,9 +46,7 @@ export const DataTable = <T extends object>({
   const [tableHeaderHeight, setTableHeaderHeight] = useState(0);
   const [internalPage, setInternalPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(10);
-  const [sorter, setSorter] = useState<
-    SorterResult<T> | SorterResult<T>[]
-  >({});
+  const [sorter, setSorter] = useState<SorterResult<T> | SorterResult<T>[]>({});
   const requestedPage = controlledPage ?? internalPage;
   const pageSize = controlledPageSize ?? internalPageSize;
   const page = controlledPage
@@ -85,18 +79,16 @@ export const DataTable = <T extends object>({
     if (!tableElement) return;
 
     const updateTableHeaderHeight = () => {
-      const headerElement = tableElement.querySelector<HTMLElement>(
-        ".ant-table-thead",
-      );
+      const headerElement =
+        tableElement.querySelector<HTMLElement>(".ant-table-thead");
       setTableHeaderHeight(headerElement?.getBoundingClientRect().height ?? 0);
     };
 
     updateTableHeaderHeight();
 
     const resizeObserver = new ResizeObserver(updateTableHeaderHeight);
-    const headerElement = tableElement.querySelector<HTMLElement>(
-      ".ant-table-thead",
-    );
+    const headerElement =
+      tableElement.querySelector<HTMLElement>(".ant-table-thead");
     resizeObserver.observe(headerElement ?? tableElement);
     return () => resizeObserver.disconnect();
   }, [tableRegionHeight]);
@@ -133,9 +125,7 @@ export const DataTable = <T extends object>({
 
   return (
     <div
-      className={
-        fitHeight ? "flex h-full min-h-0 flex-col" : "flex flex-col"
-      }
+      className={fitHeight ? "flex h-full min-h-0 flex-col" : "flex flex-col"}
     >
       <div ref={tableRegionRef} className="min-h-0 flex-1">
         {table}

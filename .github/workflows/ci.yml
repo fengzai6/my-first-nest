@@ -28,35 +28,39 @@ jobs:
       - name: Enable Corepack
         run: corepack enable
 
-      - name: Cache Yarn packages
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
         uses: actions/cache@v6
         with:
-          path: .yarn/cache
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: pnpm install --frozen-lockfile
 
       - name: Type check
-        run: yarn type-check
+        run: pnpm type-check
 
       - name: Lint server
-        run: yarn workspace @my-first-nest/server eslint "{src,database,tests}/**/*.ts"
+        run: pnpm --filter @my-first-nest/server run lint:check
 
       - name: Lint web
-        run: yarn workspace @my-first-nest/web lint
+        run: pnpm --filter @my-first-nest/web run lint
 
       - name: Test server
-        run: yarn workspace @my-first-nest/server test --exclude='tests/e2e/**'
+        run: pnpm --filter @my-first-nest/server run test --exclude='tests/e2e/**'
 
       - name: Test web
-        run: yarn workspace @my-first-nest/web test
+        run: pnpm --filter @my-first-nest/web run test
 
       - name: Build server
-        run: yarn workspace @my-first-nest/server build
+        run: pnpm server:build
 
       - name: Build web
-        run: yarn workspace @my-first-nest/web build
+        run: pnpm web:build
 
       - name: Build docs
-        run: yarn workspace @my-first-nest/docs build
+        run: pnpm docs:build

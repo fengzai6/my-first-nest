@@ -11,42 +11,46 @@ my-first-nest/
 │   ├── web/       # React + Vite + Tailwind CSS + Ant Design
 │   └── docs/      # VitePress 文档
 ├── packages/      # 共享包（暂空）
-└── package.json   # Yarn Workspaces 根配置
+├── pnpm-workspace.yaml  # 工作区与安装配置
+└── package.json   # pnpm 版本与根脚本
 ```
 
 ## 技术栈
 
-| 层级 | 技术 |
-|------|------|
-| 包管理 | Node.js 24 LTS, Yarn 4 (Berry) Workspaces |
-| 后端 | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO |
-| 前端 | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
-| 文档 | VitePress |
-| 代码质量 | ESLint, Prettier |
+| 层级     | 技术                                                                 |
+| -------- | -------------------------------------------------------------------- |
+| 包管理   | Node.js 24 LTS, pnpm 12 Workspaces                                   |
+| 后端     | NestJS 12, TypeORM 1, PostgreSQL 17, JWT, Passport, Socket.IO        |
+| 前端     | React 19, Vite 8, Tailwind CSS 4, Ant Design 6, Zustand, React Query |
+| 文档     | VitePress                                                            |
+| 代码质量 | Oxlint、Oxfmt、TypeScript                                            |
 
 ## 开发命令
 
 ```bash
 # 安装依赖
-yarn install
+corepack enable pnpm
+pnpm install
 
 # 开发
-yarn server:dev          # 启动后端 (localhost:8080)
-yarn web:dev             # 启动前端 (localhost:5173)
-yarn dev                 # 启动所有
+pnpm server:dev          # 启动后端（端口由 PORT 配置）
+pnpm web:dev             # 启动前端 (localhost:4174)
+pnpm dev                 # 启动所有
 
 # 构建
-yarn server:build
-yarn web:build
-yarn build               # 构建所有
+pnpm server:build
+pnpm web:build
+pnpm build               # 构建所有
 
 # 代码检查
-yarn lint                # 所有 workspace
-yarn format              # Prettier 格式化
+pnpm type-check          # 前后端 TypeScript 类型检查
+pnpm lint                # 前后端 Oxlint 检查，服务端自动修复并格式化
+pnpm format              # Oxfmt 格式化
 
 # 测试
-cd apps/server && yarn test
-cd apps/web && yarn test
+pnpm --filter @my-first-nest/server run test --exclude='tests/e2e/**'
+pnpm --filter @my-first-nest/web run test
+pnpm test                # 含服务端 E2E，需独立测试数据库和 Redis
 ```
 
 ## 代码规范
@@ -105,7 +109,7 @@ cd apps/web && yarn test
 - 迁移文件不写入仅为兼容旧数据或旧结构存在的逻辑
 - 每个迁移必须实现可逆的 `down()`，并与 `up()` 的结构变更严格对应
 - 修改实体时必须同步检查迁移，保证实体索引、约束和字段与当前迁移链最终结构一致
-- `development` / `test` 环境可使用 `yarn workspace @my-first-nest/server db:reset` 重建数据库并填充种子数据
+- `development` / `test` 环境可使用 `pnpm --filter @my-first-nest/server run db:reset` 重建数据库并填充种子数据
 
 ### RESTful API
 

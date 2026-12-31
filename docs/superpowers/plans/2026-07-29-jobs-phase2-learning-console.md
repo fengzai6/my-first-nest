@@ -63,6 +63,7 @@
 ### Task 1: Server SSE Event Bus
 
 **Files:**
+
 - Create: `apps/server/src/shared/jobs/events/job-events.service.ts`
 - Create: `apps/server/src/shared/jobs/events/job-sse.util.ts`
 - Modify: `apps/server/src/shared/jobs/constants/job.constants.ts`
@@ -72,6 +73,7 @@
 - Test: `apps/server/tests/unit/shared/jobs/events/job-sse.util.spec.ts`
 
 **Interfaces:**
+
 - Produces: `JobEventsService.publish(event)`, `JobEventsService.subscribe(jobId)`, `formatSseEvent(event)`, `resolveJobSseEventName(status, fallback)`。
 
 - [x] **Step 1: Write failing tests for event bus**
@@ -101,11 +103,13 @@ Run the same focused command; expected PASS.
 ### Task 2: Server Record Publishing + SSE Endpoint
 
 **Files:**
+
 - Modify: `apps/server/src/shared/jobs/records/job-record.service.ts`
 - Modify: `apps/server/src/shared/jobs/jobs.controller.ts`
 - Test: `apps/server/tests/unit/shared/jobs/records/job-record.service.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `JobEventsService.publish`, `formatSseEvent`, `JOB_TERMINAL_STATUSES`。
 - Produces: `GET /api/jobs/:id/events` server-sent stream.
 
@@ -138,6 +142,7 @@ Expected: PASS.
 ### Task 3: Bull Board Integration
 
 **Files:**
+
 - Create: `apps/server/src/shared/jobs/board/job-board.module.ts`
 - Create: `apps/server/src/shared/jobs/board/job-board.auth.middleware.ts`
 - Modify: `apps/server/src/shared/jobs/jobs.module.ts`
@@ -146,6 +151,7 @@ Expected: PASS.
 - Modify: `apps/web/vite.config.ts`
 
 **Interfaces:**
+
 - Consumes: existing BullMQ default queue and existing JWT secret.
 - Produces: protected `/admin/queues` Bull Board route.
 
@@ -178,6 +184,7 @@ Expected: PASS.
 ### Task 4: Web Services + Polling Hooks
 
 **Files:**
+
 - Create: `apps/web/src/services/types/job.ts`
 - Create: `apps/web/src/services/dtos/job.ts`
 - Create: `apps/web/src/services/api/jobs.ts`
@@ -186,6 +193,7 @@ Expected: PASS.
 - Create: `apps/web/src/services/hooks/use-job-polling.ts`
 
 **Interfaces:**
+
 - Produces: `GetJobs`, `GetJob`, `CancelJob`, `SubmitExportReport`, `SubmitFlakyRetry`, `SubmitCleanupExpiredRefreshTokens`, `useJobsList`, `useJobPolling`.
 
 - [x] **Step 1: Add typed DTOs and API wrappers**
@@ -207,6 +215,7 @@ Expected: PASS or only unrelated existing issues must be reported.
 ### Task 5: Web Jobs Page UI
 
 **Files:**
+
 - Create: `apps/web/src/pages/jobs/index.tsx`
 - Create: `apps/web/src/components/jobs/jobs-page-header/index.tsx`
 - Create: `apps/web/src/components/jobs/job-trigger-panel/index.tsx`
@@ -218,6 +227,7 @@ Expected: PASS or only unrelated existing issues must be reported.
 - Modify: `apps/web/src/components/app-sidebar/index.tsx`
 
 **Interfaces:**
+
 - Consumes: services/hooks from Task 4.
 - Produces: `/jobs` authenticated task center.
 
@@ -244,11 +254,13 @@ Expected: PASS or report exact unrelated blockers.
 ### Task 6: Docs + Final Verification
 
 **Files:**
+
 - Modify: `apps/server/src/shared/jobs/README.md`
 - Modify: `README.md` if roadmap needs update
 - Modify: `docs/superpowers/specs/2026-07-28-jobs-phase2-learning-console-design.md` only if implementation decisions differ.
 
 **Interfaces:**
+
 - Produces: documented local verification steps and queue/task distinction.
 
 - [x] **Step 1: Update docs**

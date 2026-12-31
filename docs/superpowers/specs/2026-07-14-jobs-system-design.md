@@ -19,17 +19,17 @@
 
 ## 2. 共识与约束
 
-| 项 | 结论 |
-|----|------|
-| 分期 | 一期服务端，二期前端 |
-| 双底座 | `@nestjs/schedule` 轻量定时任务 + BullMQ 完整任务能力 |
-| 任务定义 | 代码注册 handler，不设动态任务定义表 |
-| 能力范围 | 定时 + 手动/接口异步任务 + 状态轮询 |
-| 状态存储 | BullMQ 负责执行；PostgreSQL 存执行记录 |
-| 内置任务 | schedule 心跳 + `export-report` + `flaky-retry` |
-| 模块化 | 基础设施与业务任务分离 |
-| Redis | BullMQ 使用独立 `ioredis` 连接，复用现有 Redis 配置，不混用 `REDIS_CLIENT` |
-| 鉴权 | 一期演示接口可用 `@Public()`，预留 `createdBy` |
+| 项       | 结论                                                                       |
+| -------- | -------------------------------------------------------------------------- |
+| 分期     | 一期服务端，二期前端                                                       |
+| 双底座   | `@nestjs/schedule` 轻量定时任务 + BullMQ 完整任务能力                      |
+| 任务定义 | 代码注册 handler，不设动态任务定义表                                       |
+| 能力范围 | 定时 + 手动/接口异步任务 + 状态轮询                                        |
+| 状态存储 | BullMQ 负责执行；PostgreSQL 存执行记录                                     |
+| 内置任务 | schedule 心跳 + `export-report` + `flaky-retry`                            |
+| 模块化   | 基础设施与业务任务分离                                                     |
+| Redis    | BullMQ 使用独立 `ioredis` 连接，复用现有 Redis 配置，不混用 `REDIS_CLIENT` |
+| 鉴权     | 一期演示接口可用 `@Public()`，预留 `createdBy`                             |
 
 ## 3. 架构
 
@@ -92,11 +92,11 @@ apps/server/src/
 
 ### 3.3 模块职责
 
-| 模块 | 职责 | 不做什么 |
-|------|------|----------|
-| `shared/jobs` | 队列、注册、执行编排、落库、通用任务 API | 不写具体业务逻辑 |
-| `modules/background-tasks` | 后台任务 handler + 提交 API | 不实现底层队列 |
-| `modules/scheduled-tasks` | 轻量 cron 任务 | 不接入 BullMQ / 不写 `job_runs` |
+| 模块                       | 职责                                     | 不做什么                        |
+| -------------------------- | ---------------------------------------- | ------------------------------- |
+| `shared/jobs`              | 队列、注册、执行编排、落库、通用任务 API | 不写具体业务逻辑                |
+| `modules/background-tasks` | 后台任务 handler + 提交 API              | 不实现底层队列                  |
+| `modules/scheduled-tasks`  | 轻量 cron 任务                           | 不接入 BullMQ / 不写 `job_runs` |
 
 ### 3.4 Handler 发现方式
 
@@ -124,12 +124,12 @@ Handler 在构造函数中自注册到 `JobRegistryService`：
 
 ```ts
 export const JOB_STATUS = {
-  QUEUED: 'queued',
-  ACTIVE: 'active',
-  COMPLETED: 'completed',
-  FAILED: 'failed',
-  DELAYED: 'delayed',
-  CANCELLED: 'cancelled',
+  QUEUED: "queued",
+  ACTIVE: "active",
+  COMPLETED: "completed",
+  FAILED: "failed",
+  DELAYED: "delayed",
+  CANCELLED: "cancelled",
 } as const;
 
 export type JobStatus = (typeof JOB_STATUS)[keyof typeof JOB_STATUS];
@@ -152,23 +152,23 @@ active 期间失败且仍可重试 → 由 BullMQ 重新调度，attemptsMade + 
 
 继承项目 `BaseEntity`（雪花 ID、时间戳、软删）。
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `id` | bigint PK | 对外 `jobId` |
-| `name` | varchar | handler 名 |
-| `queueName` | varchar | 默认 `default` |
-| `bullJobId` | varchar, nullable | BullMQ 内部 id |
-| `triggerType` | varchar | `manual` \| `cron` \| `system` |
-| `status` | varchar | 状态 |
-| `progress` | int, default 0 | 0–100 |
-| `payload` | jsonb, nullable | 提交参数 |
-| `result` | jsonb, nullable | 成功结果摘要 |
-| `errorMessage` | text, nullable | 失败摘要 |
-| `attemptsMade` | int, default 0 | 已尝试次数 |
-| `maxAttempts` | int, default 1 | 最大尝试次数 |
-| `startedAt` | timestamptz, nullable | 首次 active |
-| `finishedAt` | timestamptz, nullable | 终态时间 |
-| `createdBy` | bigint, nullable | 提交用户，一期可空 |
+| 字段           | 类型                  | 说明                           |
+| -------------- | --------------------- | ------------------------------ |
+| `id`           | bigint PK             | 对外 `jobId`                   |
+| `name`         | varchar               | handler 名                     |
+| `queueName`    | varchar               | 默认 `default`                 |
+| `bullJobId`    | varchar, nullable     | BullMQ 内部 id                 |
+| `triggerType`  | varchar               | `manual` \| `cron` \| `system` |
+| `status`       | varchar               | 状态                           |
+| `progress`     | int, default 0        | 0–100                          |
+| `payload`      | jsonb, nullable       | 提交参数                       |
+| `result`       | jsonb, nullable       | 成功结果摘要                   |
+| `errorMessage` | text, nullable        | 失败摘要                       |
+| `attemptsMade` | int, default 0        | 已尝试次数                     |
+| `maxAttempts`  | int, default 1        | 最大尝试次数                   |
+| `startedAt`    | timestamptz, nullable | 首次 active                    |
+| `finishedAt`   | timestamptz, nullable | 终态时间                       |
+| `createdBy`    | bigint, nullable      | 提交用户，一期可空             |
 
 索引：
 
@@ -256,18 +256,18 @@ cancel(jobId: string): Promise<JobRunView>
 
 #### 通用任务 API（`JobsController`）
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/jobs` | 分页列表，支持 `name` / `status` |
-| `GET` | `/jobs/:id` | 查询单任务，供轮询 |
-| `POST` | `/jobs/:id/cancel` | 取消 `queued` / `delayed` |
+| 方法   | 路径               | 说明                             |
+| ------ | ------------------ | -------------------------------- |
+| `GET`  | `/jobs`            | 分页列表，支持 `name` / `status` |
+| `GET`  | `/jobs/:id`        | 查询单任务，供轮询               |
+| `POST` | `/jobs/:id/cancel` | 取消 `queued` / `delayed`        |
 
 #### 后台任务提交 API（`BackgroundTasksController`）
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
+| 方法   | 路径                              | 说明                 |
+| ------ | --------------------------------- | -------------------- |
 | `POST` | `/background-tasks/export-report` | 异步导出，返回 jobId |
-| `POST` | `/background-tasks/flaky-retry` | 失败重试任务 |
+| `POST` | `/background-tasks/flaky-retry`   | 失败重试任务         |
 
 `export-report` body：
 
@@ -359,14 +359,14 @@ JobProcessor.process(bullJob)
 
 ## 8. schedule vs BullMQ 对比
 
-| 维度 | `@nestjs/schedule` | BullMQ 任务系统 |
-|------|--------------------|-----------------|
-| 触发 | 进程内 cron | cron / 延迟 / 手动提交 |
-| 多实例 | 易重复执行 | 队列消费，天然去重 |
-| 重试 | 需自管 | 内置 attempts / backoff |
-| 进度与结果 | 无统一模型 | `job_runs` + API |
-| 适用 | 轻量本地逻辑 | 异步任务与任务中心 |
-| 本项目位置 | `scheduled-tasks` | `shared/jobs` + `background-tasks` |
+| 维度       | `@nestjs/schedule` | BullMQ 任务系统                    |
+| ---------- | ------------------ | ---------------------------------- |
+| 触发       | 进程内 cron        | cron / 延迟 / 手动提交             |
+| 多实例     | 易重复执行         | 队列消费，天然去重                 |
+| 重试       | 需自管             | 内置 attempts / backoff            |
+| 进度与结果 | 无统一模型         | `job_runs` + API                   |
+| 适用       | 轻量本地逻辑       | 异步任务与任务中心                 |
+| 本项目位置 | `scheduled-tasks`  | `shared/jobs` + `background-tasks` |
 
 文档落点：
 
@@ -376,14 +376,14 @@ JobProcessor.process(bullJob)
 
 ## 9. 错误处理与边界
 
-| 场景 | 行为 |
-|------|------|
-| 未知 handler name | submit 时 400 |
-| job 不存在 | GET 404 |
-| 取消 active 任务 | 一期拒绝（409 或业务错误） |
-| payload 过大 | DTO 校验；不存巨型 blob |
-| handler 抛错 | attempt 失败；最终失败写摘要 |
-| Redis 不可用 | 任务系统不可用，明确失败 |
+| 场景              | 行为                         |
+| ----------------- | ---------------------------- |
+| 未知 handler name | submit 时 400                |
+| job 不存在        | GET 404                      |
+| 取消 active 任务  | 一期拒绝（409 或业务错误）   |
+| payload 过大      | DTO 校验；不存巨型 blob      |
+| handler 抛错      | attempt 失败；最终失败写摘要 |
+| Redis 不可用      | 任务系统不可用，明确失败     |
 
 日志字段至少包含：`jobId`、`name`、`bullJobId`、`attemptsMade`。
 

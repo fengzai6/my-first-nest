@@ -6,28 +6,25 @@ RUN corepack enable
 WORKDIR /app
 
 # ===========================================
-# 依赖安装阶段
+# 工作区清单
 # ===========================================
-FROM base AS deps
-COPY package.json yarn.lock .yarnrc.yml ./
+FROM base AS manifests
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/server/package.json ./apps/server/
-RUN yarn workspaces focus @my-first-nest/server
 
 # ===========================================
 # 构建阶段
 # ===========================================
-FROM deps AS builder
+FROM manifests AS builder
+RUN pnpm install --frozen-lockfile
 COPY apps/server ./apps/server
-WORKDIR /app/apps/server
-RUN yarn build
+RUN pnpm server:build
 
 # ===========================================
 # 生产依赖阶段
 # ===========================================
-FROM base AS prod-deps
-COPY package.json yarn.lock .yarnrc.yml ./
-COPY apps/server/package.json ./apps/server/
-RUN yarn workspaces focus @my-first-nest/server --production
+FROM manifests AS prod-deps
+RUN pnpm --filter @my-first-nest/server install --prod --frozen-lockfile
 
 # ===========================================
 # 运行阶段

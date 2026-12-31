@@ -6,7 +6,16 @@ import {
   type IJobRun,
   type JobRefreshMode,
 } from "@/services/types/job";
-import { Alert, Button, Card, Descriptions, Empty, Space, Tag, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Descriptions,
+  Empty,
+  Space,
+  Tag,
+  Typography,
+} from "antd";
 import type { SseState } from "fzkit/http-client";
 
 const { Paragraph, Text } = Typography;
@@ -117,7 +126,9 @@ export const JobDetailPanel = ({
             <JobProgressSection progress={job.progress} status={job.status} />
 
             <Descriptions size="small" bordered column={1}>
-              <Descriptions.Item label="队列">{job.queueName}</Descriptions.Item>
+              <Descriptions.Item label="队列">
+                {job.queueName}
+              </Descriptions.Item>
               <Descriptions.Item label="触发类型">
                 {job.triggerType}
               </Descriptions.Item>
@@ -137,8 +148,11 @@ export const JobDetailPanel = ({
 
             <div>
               <Text strong>payload</Text>
-              <Paragraph className="mt-2 rounded bg-gray-50 p-3 text-xs" copyable>
-                <pre className="m-0 whitespace-pre-wrap break-words">
+              <Paragraph
+                className="mt-2 rounded bg-gray-50 p-3 text-xs"
+                copyable
+              >
+                <pre className="m-0 break-words whitespace-pre-wrap">
                   {formatJson(job.payload)}
                 </pre>
               </Paragraph>
@@ -146,8 +160,11 @@ export const JobDetailPanel = ({
 
             <div>
               <Text strong>result</Text>
-              <Paragraph className="mt-2 rounded bg-gray-50 p-3 text-xs" copyable>
-                <pre className="m-0 whitespace-pre-wrap break-words">
+              <Paragraph
+                className="mt-2 rounded bg-gray-50 p-3 text-xs"
+                copyable
+              >
+                <pre className="m-0 break-words whitespace-pre-wrap">
                   {formatJson(job.result)}
                 </pre>
               </Paragraph>
@@ -155,8 +172,11 @@ export const JobDetailPanel = ({
 
             <div>
               <Text strong>errorMessage</Text>
-              <Paragraph className="mt-2 rounded bg-gray-50 p-3 text-xs" copyable>
-                <pre className="m-0 whitespace-pre-wrap break-words">
+              <Paragraph
+                className="mt-2 rounded bg-gray-50 p-3 text-xs"
+                copyable
+              >
+                <pre className="m-0 break-words whitespace-pre-wrap">
                   {job.errorMessage || "-"}
                 </pre>
               </Paragraph>

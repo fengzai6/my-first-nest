@@ -126,20 +126,20 @@ export const AppSidebar = () => {
 
     return canViewLogs
       ? (() => {
-        if (index !== 0) return group;
+          if (index !== 0) return group;
 
-        return {
-          ...group,
-          content: [
-            ...group.content,
-            {
-              name: "日志",
-              icon: <FileTextOutlined />,
-              path: "/logs",
-            },
-          ],
-        };
-      })()
+          return {
+            ...group,
+            content: [
+              ...group.content,
+              {
+                name: "日志",
+                icon: <FileTextOutlined />,
+                path: "/logs",
+              },
+            ],
+          };
+        })()
       : group;
   });
 
