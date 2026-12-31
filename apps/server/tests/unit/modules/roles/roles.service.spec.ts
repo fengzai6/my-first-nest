@@ -13,7 +13,6 @@ type MockRepository = {
   create: MockInstance<(value: Partial<Role>) => Role>;
   find: MockInstance<(criteria?: unknown) => Promise<Role[]>>;
   findOne: MockInstance<(criteria: unknown) => Promise<Role | null>>;
-  merge: MockInstance<(target: Role, source: Partial<Role>) => Role>;
   save: MockInstance<(value: Role) => Promise<Role>>;
   softDelete: MockInstance<(id: string) => Promise<{ affected: number }>>;
 };
@@ -52,9 +51,6 @@ const createRepository = (): MockRepository => ({
   create: vi.fn((value: Partial<Role>) => Object.assign(new Role(), value)),
   find: vi.fn(),
   findOne: vi.fn(),
-  merge: vi.fn((target: Role, source: Partial<Role>) =>
-    Object.assign(target, source),
-  ),
   save: vi.fn((value: Role) => Promise.resolve(value)),
   softDelete: vi.fn(() => Promise.resolve({ affected: 1 })),
 });
@@ -158,7 +154,17 @@ describe('RolesService', () => {
     const role = createRole();
     const permissions = [createPermission(PermissionCode.USER_UPDATE)];
 
-    repository.findOne.mockResolvedValue(role);
+    const transactional = createRepository();
+    const manager = { getRepository: () => transactional };
+    Object.assign(repository, {
+      manager: {
+        transaction: (
+          _isolation: string,
+          run: (tx: typeof manager) => Promise<Role>,
+        ) => run(manager),
+      },
+    });
+    transactional.findOne.mockResolvedValue(role);
     permissionsService.findByCodes.mockResolvedValue(permissions);
 
     const result = await service.update('role-id', {
@@ -166,14 +172,11 @@ describe('RolesService', () => {
       permissions: [PermissionCode.USER_UPDATE],
     });
 
-    expect(permissionsService.findByCodes).toHaveBeenCalledWith([
-      PermissionCode.USER_UPDATE,
-    ]);
-    expect(repository.merge).toHaveBeenCalledWith(role, {
-      name: 'Manager',
-      permissions,
-    });
-    expect(result.permissions).toBe(permissions);
+    expect(permissionsService.findByCodes).toHaveBeenCalledWith(
+      [PermissionCode.USER_UPDATE],
+      manager,
+    );
+    expect(result).toMatchObject({ name: 'Manager', permissions });
   });
 
   it('should keep existing permissions when update omits permissions', async () => {
@@ -182,12 +185,12 @@ describe('RolesService', () => {
 
     repository.findOne.mockResolvedValue(role);
 
-    await service.update('role-id', { name: 'Manager' });
+    const result = await service.update('role-id', { name: 'Manager' });
 
     expect(permissionsService.findByCodes).not.toHaveBeenCalled();
-    expect(repository.merge).toHaveBeenCalledWith(role, {
+    expect(result).toMatchObject({
       name: 'Manager',
-      permissions: role.permissions,
+      permissions: [{ code: PermissionCode.USER_READ }],
     });
   });
 

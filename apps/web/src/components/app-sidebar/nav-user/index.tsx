@@ -18,7 +18,14 @@ import { initials } from "@/lib/utils";
 import { Logout } from "@/services/api/auth";
 import { useUserStore } from "@/stores/user";
 import { useMutation } from "@tanstack/react-query";
-import { BadgeCheck, Bell, ChevronsUpDown, LogOut } from "lucide-react";
+import {
+  BadgeCheck,
+  Bell,
+  ChevronsUpDown,
+  KeyRound,
+  LogOut,
+} from "lucide-react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { useShallow } from "zustand/shallow";
 
@@ -27,7 +34,7 @@ export const NavUser = () => {
     useShallow((state) => [state.user, state.logout]),
   );
 
-  const { isMobile } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   const logoutMutation = useMutation({
     mutationFn: Logout,
@@ -87,9 +94,20 @@ export const NavUser = () => {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheck />
-                Account
+              <DropdownMenuItem asChild>
+                <Link to="/settings" onClick={() => setOpenMobile(false)}>
+                  <BadgeCheck />
+                  个人设置
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link
+                  to="/settings?tab=api-keys"
+                  onClick={() => setOpenMobile(false)}
+                >
+                  <KeyRound />
+                  API Keys
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Bell />

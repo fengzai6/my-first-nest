@@ -4,8 +4,7 @@ import {
 } from '@/common/exceptions/error.exception';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { Permission } from '../permissions/entities/permission.entity';
+import { type EntityManager, In, Repository } from 'typeorm';
 import { PermissionsService } from '../permissions/permissions.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
@@ -62,31 +61,52 @@ export class RolesService {
   }
 
   async update(id: string, updateRoleDto: UpdateRoleDto) {
-    const role = await this.roleRepository.findOne({
+    if (!Array.isArray(updateRoleDto.permissions)) {
+      return this.saveUpdate(id, updateRoleDto);
+    }
+
+    // NOTE: TypeORM 在 save 的内部事务前计算关联差集，需先锁定角色直至整组权限写入并回读。
+    return this.roleRepository.manager.transaction(
+      'READ COMMITTED',
+      (manager) => this.saveUpdate(id, updateRoleDto, manager),
+    );
+  }
+
+  private async saveUpdate(
+    id: string,
+    { name, description, permissions }: UpdateRoleDto,
+    manager?: EntityManager,
+  ) {
+    const repository = manager
+      ? manager.getRepository(Role)
+      : this.roleRepository;
+    // NOTE: 只加载 ID，避免 save 把并发修改的字段和已撤销的权限按旧快照写回。
+    const role = await repository.findOne({
+      select: { id: true },
       where: { id },
-      relations: {
-        permissions: true,
-      },
+      lock: manager ? { mode: 'pessimistic_write' } : undefined,
     });
 
     if (!role) {
       throw new ErrorException(ErrorExceptionCode.ROLE_NOT_FOUND);
     }
 
-    let permissions: Permission[] = role.permissions;
-
-    if (updateRoleDto.permissions) {
-      permissions = await this.permissionsService.findByCodes(
-        updateRoleDto.permissions,
+    if (name !== undefined) role.name = name;
+    if (description !== undefined) role.description = description;
+    if (Array.isArray(permissions)) {
+      role.permissions = await this.permissionsService.findByCodes(
+        permissions,
+        manager,
       );
     }
 
-    const updatedRole = this.roleRepository.merge(role, {
-      ...updateRoleDto,
-      permissions,
+    await repository.save(role);
+    const updated = await repository.findOne({
+      where: { id },
+      relations: { permissions: true },
     });
-
-    return this.roleRepository.save(updatedRole);
+    if (!updated) throw new ErrorException(ErrorExceptionCode.ROLE_NOT_FOUND);
+    return updated;
   }
 
   async remove(id: string) {

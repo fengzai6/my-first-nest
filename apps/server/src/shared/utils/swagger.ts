@@ -1,3 +1,4 @@
+import { API_KEY_HEADER } from '@/common/constants/api-key';
 import { getAppConfig } from '@/config/configuration';
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -14,6 +15,10 @@ export const useSwagger = (app: INestApplication) => {
     .setDescription(swaggerConfig.description)
     .setVersion(swaggerConfig.version)
     .addBearerAuth()
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: API_KEY_HEADER },
+      API_KEY_HEADER,
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

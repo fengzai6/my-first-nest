@@ -9,6 +9,8 @@ import { JobEventsService } from '../events/job-events.service';
 import { resolveJobSseEventName } from '../events/job-sse.util';
 import {
   JOB_STATUS,
+  JOB_TRIGGER_TYPE,
+  JobName,
   JobStatus,
   JobTriggerType,
 } from '../constants/job.constants';
@@ -216,6 +218,23 @@ export class JobRecordService {
 
   async getViewOrFail(jobId: string): Promise<IJobRunView> {
     return this.toView(await this.getEntityOrFail(jobId));
+  }
+
+  async findLatestManualStatus(name: JobName, createdBy: string) {
+    const run = await this.jobRunRepository.findOne({
+      select: {
+        id: true,
+        status: true,
+        progress: true,
+        createdAt: true,
+        finishedAt: true,
+      },
+      where: { name, createdBy, triggerType: JOB_TRIGGER_TYPE.MANUAL },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+    if (!run) return null;
+    const { id, status, progress, createdAt, finishedAt } = run;
+    return { id, status, progress, createdAt, finishedAt };
   }
 
   async hasActiveOrPending(name: string): Promise<boolean> {

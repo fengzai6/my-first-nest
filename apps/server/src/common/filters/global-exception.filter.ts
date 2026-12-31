@@ -1,6 +1,7 @@
 import { requestContextStorage } from '@/common/context/request-context';
 import { LOG_CATEGORY } from '@/shared/log/constants/log.constants';
 import { LoggerService } from '@/shared/log/logger.service';
+import { redactApiKeys } from '@/shared/utils/redact-api-keys';
 import {
   ArgumentsHost,
   Catch,
@@ -30,7 +31,7 @@ export class GlobalExceptionsFilter implements ExceptionFilter {
       message: 'Internal server error',
       code: 'INTERNAL_SERVER_ERROR',
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: redactApiKeys(request.url),
     };
 
     if (exception instanceof BaseException) {
@@ -66,6 +67,10 @@ export class GlobalExceptionsFilter implements ExceptionFilter {
         responseBody.message = exception.message;
       }
       responseBody.code = exception.name;
+    }
+
+    if (typeof responseBody.message === 'string') {
+      responseBody.message = redactApiKeys(responseBody.message);
     }
 
     const context = requestContextStorage.getStore();

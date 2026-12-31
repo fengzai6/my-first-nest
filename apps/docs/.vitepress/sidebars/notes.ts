@@ -11,6 +11,7 @@ const notes: DefaultTheme.SidebarMulti = {
       items: [
         { text: "运行环境与依赖升级", link: "/notes/runtime" },
         { text: "用户认证", link: "/notes/user-auth" },
+        { text: "API Key 认证与管理", link: "/notes/api-keys" },
         { text: "前端共享登录凭据", link: "/notes/web-credential" },
         { text: "用户权限", link: "/notes/user-permission" },
         { text: "Redis 缓存", link: "/notes/redis-cache" },
