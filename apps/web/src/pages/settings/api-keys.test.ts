@@ -61,30 +61,47 @@ const renderKey = (key: IApiKey) => {
     list: [key],
     total: 1,
   });
-  return renderSettings(client);
+  const row =
+    renderSettings(client).match(
+      /<tr\b[^>]*\bdata-row-key=[^>]*>.*?<\/tr>/s,
+    )?.[0] ?? "";
+  // NOTE: Ant Design 默认会在「撤销」这类双字按钮的文字中间插入空格。
+  const buttons = Array.from(
+    row.matchAll(/<button\b[^>]*>(.*?)<\/button>/gs),
+    ([, content]) => content.replace(/<[^>]+>/g, "").replace(/\s/g, ""),
+  );
+  return { row, buttons };
 };
 
 it("仅返回旧钥时，历史 ID 和同名新钥仍可辨认且只能处理现有轮换", () => {
-  const markup = renderKey(oldKey);
-  expect(markup).toContain("9007199254740993");
-  expect(markup).toContain("ak_…b123");
-  expect(markup).toContain("2101");
-  expect(markup).toContain("2099");
-  expect(markup).toContain("管理轮换");
-  expect(markup).not.toContain("开始轮换");
+  const { row, buttons } = renderKey(oldKey);
+  expect(row).toContain("9007199254740993");
+  expect(row).toContain("ak_…b123");
+  expect(row).toContain("2101");
+  expect(row).toContain("2099");
+  expect(buttons).toContain("管理轮换");
+  expect(buttons).not.toContain("开始轮换");
+  expect(buttons).not.toContain("撤销");
+});
+
+it("未配对的有效密钥行显示轮换和撤销按钮", () => {
+  const { buttons } = renderKey({ ...oldKey, rotationPartner: null });
+  expect(buttons).toContain("开始轮换");
+  expect(buttons).toContain("撤销");
 });
 
 it.each(["expired", "revoked"] as const)(
   "历史记录 %s 没有轮换和撤销操作",
   (status) => {
-    const markup = renderKey({
+    const { row, buttons } = renderKey({
       ...oldKey,
       status,
       rotationPartner: null,
       revokedAt: status === "revoked" ? "2026-05-01T00:00:00Z" : null,
     });
-    expect(markup).toContain("9007199254740993");
-    expect(markup).not.toContain("开始轮换");
-    expect(markup).not.toContain("确认撤销");
+    expect(row).toContain("9007199254740993");
+    expect(row).toContain(status === "revoked" ? "已撤销" : "已过期");
+    expect(buttons).not.toContain("开始轮换");
+    expect(buttons).not.toContain("撤销");
   },
 );
