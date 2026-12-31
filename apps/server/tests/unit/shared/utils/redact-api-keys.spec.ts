@@ -65,6 +65,46 @@ describe('redactApiKeys', () => {
     );
   });
 
+  it('masks a mixed key attached to an incomplete escape in a path', () => {
+    const key = 'ak%5f' + 'Z'.repeat(43);
+
+    expect(redactApiKeys('/%1' + key)).toBe('/%1[REDACTED]');
+  });
+
+  it('recovers one or two leading digest characters consumed by an escape', () => {
+    const digest = 'ab%63' + '0'.repeat(61);
+
+    expect(redactApiKeys('/%' + digest + '?q=%1' + digest)).toBe(
+      '/%[REDACTED]?q=%1[REDACTED]',
+    );
+  });
+
+  it('preserves a short decoded hex run but masks complete decoded and raw digests', () => {
+    const short = '%31' + 'b'.repeat(30) + '%61' + 'c'.repeat(31);
+    const raw = '31' + 'b'.repeat(62);
+
+    expect(redactApiKeys('/' + short + '/' + short + '0/%' + raw)).toBe(
+      '/' + short + '/[REDACTED]/%[REDACTED]',
+    );
+  });
+
+  it('masks mixed credentials in query values and preserves unrelated escaping', () => {
+    const key = 'a%6B_' + 'Q'.repeat(42) + '%2D';
+    const path = '/%ZZ?q=%F' + key + '&%61piKey=%1' + key + '&keep=%2F';
+
+    expect(redactApiKeys(path)).toBe(
+      '/%ZZ?q=%F[REDACTED]&%61piKey=[REDACTED]&keep=%2F',
+    );
+  });
+
+  it('preserves ordinary escapes followed by short or non-hex lookalikes', () => {
+    const path = '/%1ak%5f' + 'Z'.repeat(42) + '?q=%2F' + '%61'.repeat(63);
+
+    expect(redactApiKeys(path)).toBe(path);
+    const slug = '/%2Fk_' + 'Z'.repeat(43);
+    expect(redactApiKeys(slug)).toBe(slug);
+  });
+
   it('preserves ordinary URLs byte for byte, including invalid percent sequences', () => {
     const path =
       '/%E7%8C%AB/%zz?search=a%20b+%26%3D%2F&%61piKeyId=42%&ref=AK_' +
