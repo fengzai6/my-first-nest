@@ -105,4 +105,23 @@ describe('LoggerService', () => {
       }),
     );
   });
+
+  it('keeps API keys and their digests out of both HTTP log sinks', () => {
+    const { logger, queue } = createLogger();
+    const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    const secret = 'ak_' + 'A'.repeat(43);
+    const digest = 'b'.repeat(64);
+    const url = '/api/external/profile?apiKey=' + secret;
+
+    logger.error('HTTP request failed', new Error(url + ' ' + digest), { url });
+
+    for (const output of [
+      String(write.mock.calls[0]?.[0]),
+      JSON.stringify(queue.enqueue.mock.calls),
+    ]) {
+      expect(output).toContain('/api/external/profile');
+      expect(output).not.toContain(secret);
+      expect(output).not.toContain(digest);
+    }
+  });
 });

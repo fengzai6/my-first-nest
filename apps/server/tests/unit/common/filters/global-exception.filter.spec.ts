@@ -12,13 +12,13 @@ import type { ILogWriteOptions } from '@/shared/log/interfaces/log.interface';
 import { ArgumentsHost, BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const createHost = () => {
+const createHost = (url = '/api/test') => {
   const json = vi.fn();
   const status = vi.fn(() => ({ json }));
   const request = {
     method: 'GET',
-    originalUrl: '/api/test',
-    url: '/api/test',
+    originalUrl: url,
+    url,
     ip: '127.0.0.1',
   };
   const host = {
@@ -86,6 +86,20 @@ describe('GlobalExceptionsFilter', () => {
         message: 'name should not be empty, age must be number',
       }),
     );
+  });
+
+  it('redacts API credentials in the error path and message', () => {
+    const { filter } = createFilter();
+    const secret = 'ak_' + 'A'.repeat(43);
+    const digest = 'b'.repeat(64);
+    const { host, json } = createHost('/api/external/key?apiKey=' + secret);
+
+    filter.catch(new BadRequestException(secret + ' ' + digest), host);
+
+    const body = JSON.stringify(json.mock.calls);
+    expect(body).toContain('/api/external/key');
+    expect(body).not.toContain(secret);
+    expect(body).not.toContain(digest);
   });
 
   it('should expose non-production error message for unknown errors', () => {

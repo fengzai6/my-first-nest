@@ -1,3 +1,4 @@
+import { ApiKeysModule } from './api-keys/api-keys.module';
 import { AuthModule } from './auth/auth.module';
 import { AttachmentsModule } from './attachments/attachments.module';
 import { BenchmarkModule } from './benchmark/benchmark.module';
@@ -12,6 +13,7 @@ import { SocketModule } from './socket/socket.module';
 import { UsersModule } from './users/users.module';
 
 export const modules = [
+  ApiKeysModule,
   AuthModule,
   AttachmentsModule,
   BenchmarkModule,
