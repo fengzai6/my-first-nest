@@ -87,6 +87,10 @@ export interface LogConfig {
 export interface UploadConfig {
   /** 本地存储根目录 */
   dir?: string;
+  /** 同一登录用户的最大并发上传请求数 */
+  maxConcurrentPerUser?: number;
+  /** 临时目录可预留的总字节数 */
+  tempQuotaBytes?: number;
   /** 文件公开访问前缀 */
   urlPrefix?: string;
   /** 签名 URL 有效期，单位秒 */

@@ -92,7 +92,6 @@ const createService = ({
     remove: vi.fn(),
     save: vi.fn(),
     read: vi.fn(),
-    cleanup: vi.fn(),
   };
 
   const service = new Service(

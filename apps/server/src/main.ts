@@ -1,13 +1,16 @@
-import { Logger } from '@nestjs/common';
+import { INestApplication, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { Server } from 'node:http';
 import { AppModule } from './app.module';
 import { appUse } from './common/use';
 import { getAppConfig } from './config/configuration';
+import { enableUploadShutdown } from './modules/attachments/attachment-upload-shutdown';
 import { initSnowflake } from './shared/utils/snowflake';
 import { useSwagger } from './shared/utils/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<INestApplication<Server>>(AppModule);
+  enableUploadShutdown(app);
 
   // 获取配置
   const appConfig = getAppConfig(app);

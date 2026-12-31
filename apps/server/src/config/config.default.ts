@@ -1,3 +1,7 @@
+import {
+  DEFAULT_UPLOAD_MAX_CONCURRENT_PER_USER,
+  DEFAULT_UPLOAD_TEMP_QUOTA_BYTES,
+} from '@/modules/attachments/constants/attachment.constants';
 import { registerAs } from '@nestjs/config';
 import { AppConfig } from './configuration.interface';
 
@@ -73,6 +77,14 @@ export const defaultConfig = registerAs('default', (): AppConfig => ({
   },
   upload: {
     dir: process.env.UPLOAD_DIR || 'uploads',
+    maxConcurrentPerUser: parseNumberEnv(
+      process.env.UPLOAD_MAX_CONCURRENT_PER_USER,
+      DEFAULT_UPLOAD_MAX_CONCURRENT_PER_USER,
+    ),
+    tempQuotaBytes: parseNumberEnv(
+      process.env.UPLOAD_TEMP_QUOTA_BYTES,
+      DEFAULT_UPLOAD_TEMP_QUOTA_BYTES,
+    ),
     urlPrefix: process.env.UPLOAD_URL_PREFIX || '/api/attachments/content',
     signedUrlExpiresIn: parseNumberEnv(
       process.env.UPLOAD_SIGNED_URL_EXPIRES_IN,

@@ -1,5 +1,3 @@
-import { resolve } from 'path';
-
 export const ATTACHMENT_VISIBILITY = {
   PRIVATE: 'private',
   PUBLIC: 'public',
@@ -22,13 +20,11 @@ export const ATTACHMENT_BIZ_TYPE = {
 
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 export const MAX_ATTACHMENT_COUNT = 5;
+export const MAX_ATTACHMENT_REQUEST_SIZE =
+  MAX_ATTACHMENT_SIZE * MAX_ATTACHMENT_COUNT;
+export const DEFAULT_UPLOAD_MAX_CONCURRENT_PER_USER = MAX_ATTACHMENT_COUNT;
+export const DEFAULT_UPLOAD_TEMP_QUOTA_BYTES = 500 * 1024 * 1024;
 export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
-
-export const ATTACHMENT_UPLOAD_TEMP_DIR = resolve(
-  process.cwd(),
-  process.env.UPLOAD_DIR || 'uploads',
-  'tmp',
-);
 
 export const ATTACHMENT_MIME_TYPES = [
   'image/jpeg',

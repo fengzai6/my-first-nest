@@ -141,7 +141,6 @@ const createService = () => {
     save: vi.fn(),
     read: vi.fn(),
     remove: vi.fn(),
-    cleanup: vi.fn(),
   };
   const createSignedUrl = vi.fn((id: string, userId: string) => ({
     url: `/api/attachments/content/${id}?userId=${userId}&signature=signed`,

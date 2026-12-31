@@ -4,6 +4,8 @@ import { BaseException, ExceptionInfo } from './base.exception';
 export const AttachmentExceptionCode = {
   FILE_REQUIRED: 'ATTACHMENT_FILE_REQUIRED',
   FILE_TOO_LARGE: 'ATTACHMENT_FILE_TOO_LARGE',
+  UPLOAD_CONCURRENCY_EXCEEDED: 'ATTACHMENT_UPLOAD_CONCURRENCY_EXCEEDED',
+  TEMP_QUOTA_EXCEEDED: 'ATTACHMENT_TEMP_QUOTA_EXCEEDED',
   MIME_TYPE_NOT_ALLOWED: 'ATTACHMENT_MIME_TYPE_NOT_ALLOWED',
   NOT_FOUND: 'ATTACHMENT_NOT_FOUND',
   FORBIDDEN: 'ATTACHMENT_FORBIDDEN',
@@ -29,6 +31,16 @@ export const AttachmentExceptionMap: Record<
     message: '文件大小超过限制',
     status: HttpStatus.PAYLOAD_TOO_LARGE,
     code: AttachmentExceptionCode.FILE_TOO_LARGE,
+  },
+  [AttachmentExceptionCode.UPLOAD_CONCURRENCY_EXCEEDED]: {
+    message: '同时上传的请求过多，请稍后重试',
+    status: HttpStatus.TOO_MANY_REQUESTS,
+    code: AttachmentExceptionCode.UPLOAD_CONCURRENCY_EXCEEDED,
+  },
+  [AttachmentExceptionCode.TEMP_QUOTA_EXCEEDED]: {
+    message: '附件临时存储空间不足，请稍后重试',
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    code: AttachmentExceptionCode.TEMP_QUOTA_EXCEEDED,
   },
   [AttachmentExceptionCode.MIME_TYPE_NOT_ALLOWED]: {
     message: '不支持的文件类型',
