@@ -42,7 +42,7 @@ describe('AttachmentsController', () => {
     const service = {
       getContent,
     } as unknown as AttachmentsService;
-    const controller = new AttachmentsController(service, {} as never);
+    const controller = new AttachmentsController(service);
     const { headers, response } = createResponse();
 
     await controller.getContent(

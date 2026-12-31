@@ -75,18 +75,6 @@ export class LocalAttachmentStorageService implements IAttachmentStorage {
     }
   }
 
-  async cleanup(file: Express.Multer.File): Promise<void> {
-    if (!file.path) return;
-
-    try {
-      await unlink(file.path);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
-    }
-  }
-
   private resolveKey(key: string): string {
     const absolutePath = resolve(this.rootDir, key);
     const relativePath = relative(this.rootDir, absolutePath);

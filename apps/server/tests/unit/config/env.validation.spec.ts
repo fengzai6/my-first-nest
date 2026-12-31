@@ -50,6 +50,32 @@ describe('SEQ validation', () => {
   });
 });
 
+describe('attachment upload validation', () => {
+  it.each([
+    { UPLOAD_MAX_CONCURRENT_PER_USER: 0 },
+    { UPLOAD_MAX_CONCURRENT_PER_USER: 1.5 },
+    { UPLOAD_TEMP_QUOTA_BYTES: 52_428_799 },
+    { UPLOAD_TEMP_QUOTA_BYTES: 52_428_800.5 },
+  ])('rejects an unusable upload limit %j', (limits) => {
+    const result = validationSchema.validate(
+      { ...baseEnv, ...limits },
+      { allowUnknown: true },
+    );
+
+    expect(result.error).toBeDefined();
+  });
+
+  it('allows one full request with a single concurrent upload', () => {
+    const result = validationSchema.validate({
+      ...baseEnv,
+      UPLOAD_MAX_CONCURRENT_PER_USER: '1',
+      UPLOAD_TEMP_QUOTA_BYTES: '52428800',
+    });
+
+    expect(result.error).toBeUndefined();
+  });
+});
+
 describe('attachment cleanup validation', () => {
   it('rejects an attachment cleanup batch size above 1000', () => {
     const result = validationSchema.validate({

@@ -12,6 +12,7 @@ import { ATTACHMENT_STORAGE } from './interfaces/attachment-storage.interface';
 import { LocalAttachmentStorageService } from './services/local-attachment-storage.service';
 import { AttachmentCleanupService } from './services/attachment-cleanup.service';
 import { AttachmentManagementService } from './services/attachment-management.service';
+import { AttachmentUploadQuotaService } from './services/attachment-upload-quota.service';
 import { PermissionsModule } from '../permissions/permissions.module';
 import { User } from '../users/entities/user.entity';
 
@@ -22,6 +23,7 @@ import { User } from '../users/entities/user.entity';
     AttachmentsService,
     AttachmentCleanupService,
     AttachmentManagementService,
+    AttachmentUploadQuotaService,
     AttachmentsManagementPermissionGuard,
     {
       provide: AttachmentSignatureService,

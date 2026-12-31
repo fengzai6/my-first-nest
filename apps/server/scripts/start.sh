@@ -11,4 +11,4 @@ node apps/server/dist/database/manage.js init
 
 # 启动服务
 echo "Starting service..."
-node apps/server/dist/src/main
+exec node apps/server/dist/src/main

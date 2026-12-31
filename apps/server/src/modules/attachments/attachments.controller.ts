@@ -6,7 +6,6 @@ import {
   Controller,
   Delete,
   Get,
-  Inject,
   Param,
   Patch,
   Post,
@@ -15,7 +14,6 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -24,22 +22,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Response } from 'express';
-import { diskStorage } from 'multer';
-import { randomUUID } from 'crypto';
-import { mkdir } from 'fs/promises';
-import {
-  ATTACHMENT_UPLOAD_TEMP_DIR,
-  MAX_ATTACHMENT_COUNT,
-  MAX_ATTACHMENT_SIZE,
-} from './constants/attachment.constants';
+import { AttachmentUploadInterceptor } from './attachment-upload.interceptor';
 import { AttachmentsService } from './attachments.service';
 import { ContentAttachmentDto } from './dto/content-attachment.dto';
 import { UpdateAttachmentDto } from './dto/update-attachment.dto';
 import { UploadAttachmentDto } from './dto/upload-attachment.dto';
-import {
-  ATTACHMENT_STORAGE,
-  IAttachmentStorage,
-} from './interfaces/attachment-storage.interface';
 
 export const encodeRFC5987ValueChars = (value: string) =>
   encodeURIComponent(value).replace(
@@ -50,11 +37,7 @@ export const encodeRFC5987ValueChars = (value: string) =>
 @ApiTags('Attachments - 附件')
 @Controller('attachments')
 export class AttachmentsController {
-  constructor(
-    private readonly attachmentsService: AttachmentsService,
-    @Inject(ATTACHMENT_STORAGE)
-    private readonly storage: IAttachmentStorage,
-  ) {}
+  constructor(private readonly attachmentsService: AttachmentsService) {}
 
   @Post()
   @ApiBearerAuth()
@@ -73,33 +56,13 @@ export class AttachmentsController {
       required: ['files'],
     },
   })
-  @UseInterceptors(
-    FilesInterceptor('files', MAX_ATTACHMENT_COUNT, {
-      storage: diskStorage({
-        destination: (_request, _file, callback) => {
-          void mkdir(ATTACHMENT_UPLOAD_TEMP_DIR, { recursive: true })
-            .then(() => callback(null, ATTACHMENT_UPLOAD_TEMP_DIR))
-            .catch((error: Error) =>
-              callback(error, ATTACHMENT_UPLOAD_TEMP_DIR),
-            );
-        },
-        filename: (_request, _file, callback) => callback(null, randomUUID()),
-      }),
-      limits: { fileSize: MAX_ATTACHMENT_SIZE },
-    }),
-  )
-  async upload(
+  @UseInterceptors(AttachmentUploadInterceptor)
+  upload(
     @UploadedFiles() files: Express.Multer.File[],
     @Body() dto: UploadAttachmentDto,
     @UserInfo() user: User,
   ) {
-    try {
-      return await this.attachmentsService.upload(files, dto, user);
-    } finally {
-      await Promise.allSettled(
-        (files ?? []).map((file) => this.storage.cleanup(file)),
-      );
-    }
+    return this.attachmentsService.upload(files, dto, user);
   }
 
   @Get(':id/signed-url')

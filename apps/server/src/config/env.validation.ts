@@ -1,3 +1,8 @@
+import {
+  DEFAULT_UPLOAD_MAX_CONCURRENT_PER_USER,
+  DEFAULT_UPLOAD_TEMP_QUOTA_BYTES,
+  MAX_ATTACHMENT_REQUEST_SIZE,
+} from '@/modules/attachments/constants/attachment.constants';
 import * as Joi from 'joi';
 
 export const validationSchema = Joi.object({
@@ -80,6 +85,14 @@ export const validationSchema = Joi.object({
     .default(100),
 
   // Attachment
+  UPLOAD_MAX_CONCURRENT_PER_USER: Joi.number()
+    .integer()
+    .min(1)
+    .default(DEFAULT_UPLOAD_MAX_CONCURRENT_PER_USER),
+  UPLOAD_TEMP_QUOTA_BYTES: Joi.number()
+    .integer()
+    .min(MAX_ATTACHMENT_REQUEST_SIZE)
+    .default(DEFAULT_UPLOAD_TEMP_QUOTA_BYTES),
   UPLOAD_SIGNATURE_SECRET: Joi.string()
     .invalid(
       'my-first-nest-upload-signature-secret',
